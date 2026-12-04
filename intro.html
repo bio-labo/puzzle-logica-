@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>パズル・ロジカ (PUZZLE LOGICA) 公式ポータル ｜ 全9種 総合頭脳パズルスタジオ</title>
+<meta name="description" content="教科別クロスワード・ワードサーチ・ナンプレ・お絵かきロジック・2048/元素合体・ライツアウト・ケンケンパズル・15パズル・一筆書きの全9種を1つに収録！完全無料・登録不要・遊び方ガイド＆データ引き継ぎ完備。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="パズル・ロジカ (PUZZLE LOGICA) 公式紹介サイト">
+<meta property="og:description" content="言葉・数字・空間の9大頭脳パズルが1つに！完全無料・登録不要でスマホでもPCでもすぐ遊べる。">
+<meta name="theme-color" content="#090d16">
+<style>
+  :root {
+    --bg-dark: #090d16;
+    --bg-card: rgba(15, 23, 42, 0.86);
+    --border-color: rgba(56, 189, 248, 0.3);
+    --cyan: #38bdf8;
+    --purple: #a855f7;
+    --emerald: #34d399;
+    --gold: #facc15;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.65;
+    overflow-x: hidden;
+    position: relative;
+    background-image:
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 82% 45%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.12) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 🌟 ナビバー */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(9, 13, 22, 0.9);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+
+  .btn-back-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-back-portal:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 900;
+    font-size: 1.05rem;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    object-fit: cover;
+  }
+
+  .brand-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #f8fafc 0%, #38bdf8 55%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: #fff; }
+
+  .btn-nav-play {
+    background: linear-gradient(135deg, #38bdf8, #a855f7);
+    color: #fff !important;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 900 !important;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    text-decoration: none;
+  }
+
+  .mobile-quick-nav {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 20px 10px;
+    border-top: 1px solid rgba(56, 189, 248, 0.14);
+    scrollbar-width: none;
+  }
+  .mobile-quick-nav::-webkit-scrollbar { display: none; }
+  .mobile-quick-nav a {
+    flex-shrink: 0;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  /* 🚀 ヒーロー */
+  .hero { padding: 56px 0 64px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #7dd3fc;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 900;
+    line-height: 1.18;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 .hl {
+    background: linear-gradient(90deg, #38bdf8, #c084fc, #34d399, #facc15);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    margin-bottom: 26px;
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    transition: transform 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.96rem;
+    padding: 14px 22px;
+    border-radius: 14px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .stat-item strong { display: block; font-size: 1.25rem; font-weight: 900; color: var(--gold); }
+  .stat-item span { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; }
+
+  .hero-visual-card {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    border-radius: 26px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+  }
+
+  .hero-icon-big {
+    width: 148px;
+    height: 148px;
+    border-radius: 34px;
+    box-shadow: 0 14px 36px rgba(56, 189, 248, 0.35);
+    margin: 0 auto 18px;
+    display: block;
+  }
+
+  .hero-mini-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-pill {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  /* 共通セクション */
+  .section-wrap { padding: 54px 0; }
+  .section-head { text-align: center; margin-bottom: 34px; }
+  .section-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: var(--cyan);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: clamp(1.5rem, 3.2vw, 2.2rem); font-weight: 900; margin-bottom: 10px; }
+  .section-desc { color: var(--text-secondary); font-size: 0.94rem; max-width: 680px; margin: 0 auto; }
+
+  /* 🧩 全9パズル */
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    gap: 18px;
+  }
+  .puzzle-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    padding: 22px;
+  }
+  .puzzle-cat-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    color: #090d16;
+  }
+  .tag-word { background: #38bdf8; }
+  .tag-logic { background: #c084fc; }
+  .tag-spatial { background: #34d399; }
+
+  .puzzle-card h3 { font-size: 1.12rem; font-weight: 900; margin-bottom: 6px; color: #f8fafc; }
+  .puzzle-card p { font-size: 0.86rem; color: var(--text-muted); }
+
+  /* ⚙️ 機能カード */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .feat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .feat-card h4 { font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; color: #7dd3fc; }
+  .feat-card p { font-size: 0.85rem; color: var(--text-secondary); }
+
+  /* ❓ FAQ */
+  .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .faq-q {
+    padding: 16px 20px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-a {
+    display: none;
+    padding: 0 20px 16px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* 🏁 下部CTA */
+  .cta-box {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.24), rgba(124, 58, 237, 0.24));
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 26px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .cta-box h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .cta-box p { color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 22px; }
+
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding: 28px 0 40px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin: 10px 0; }
+  .footer-links a { color: var(--text-secondary); text-decoration: none; font-weight: 700; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .mobile-quick-nav { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a href="#" onclick="openLogicaPortal(); return false;" class="btn-back-portal">🏠 ポータルへ</a>
+      <a href="#" class="brand">
+        <img id="navPuzzleIcon" class="brand-icon" alt="パズル・ロジカ">
+        <span class="brand-text">PUZZLE LOGICA <span class="brand-badge">Ver 1.0</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#puzzles">全9パズル一覧</a></li>
+      <li><a href="#features">快適機能</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="index.html" class="btn-nav-play">🧩 今すぐプレイ</a></li>
+    </ul>
+  </div>
+  <nav class="mobile-quick-nav" aria-label="クイックナビ">
+    <a href="#puzzles">🧩 全9パズル</a>
+    <a href="#features">⚙️ 快適機能</a>
+    <a href="#faq">❓ FAQ</a>
+    <a href="index.html">▶ プレイする</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 🚀 ヒーロー -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">🧩 言葉・数字・空間の全9大頭脳パズルスタジオ</div>
+        <h1>解くほど冴える、<br><span class="hl">9種の頭脳パズル！</span></h1>
+        <p class="hero-desc">
+          教科別クロスワード・ワードサーチから、ナンプレ・お絵かきロジック（45問＋ランダム）・2048/元素合体・ライツアウト・ケンケン・15パズル・一筆書き（24ステージ）まで！
+          <strong>全9種の頭脳パズル</strong>が1つで遊べる総合パズルスタジオ。
+        </p>
+        <div class="hero-actions">
+          <a href="index.html" class="btn-primary">🧩 パズル・ロジカを起動する ➔</a>
+          <a href="#puzzles" class="btn-secondary">📋 全9パズルを見る</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><strong>9種類</strong><span>厳選頭脳パズル</span></div>
+          <div class="stat-item"><strong>45問+</strong><span>お絵かきロジック</span></div>
+          <div class="stat-item"><strong>200語+</strong><span>教科クロスワード</span></div>
+          <div class="stat-item"><strong>0円</strong><span>完全無料・登録不要</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <img id="heroPuzzleIcon" class="hero-icon-big" alt="パズル・ロジカ アイコン">
+        <h2 style="font-size:1.3rem; font-weight:900; color:#bae6fd;">PUZZLE LOGICA</h2>
+        <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:6px;">
+          スキマ時間の脳トレから、本格論理思考・教科復習まで。<br>いつでもサクッと遊べる快適パズル！
+        </p>
+        <div class="hero-mini-pills">
+          <span class="mini-pill">🆓 完全無料</span>
+          <span class="mini-pill">❓ 遊び方ガイド</span>
+          <span class="mini-pill">⏱️ タイム計測</span>
+          <span class="mini-pill">💾 データ引継ぎ</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🧩 全9パズル一覧 -->
+  <section id="puzzles" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">ALL 9 PUZZLES</span>
+      <h2 class="section-title">3ジャンル × 全9種パズル・ラインナップ</h2>
+      <p class="section-desc">言葉の知識を使うものから、数字・論理・図形感覚を鍛える定番＆オリジナルまで勢揃い！</p>
+    </div>
+
+    <div class="puzzle-grid">
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-word">📝 言葉・教科</span>
+        <h3>📝 教科別クロスワード</h3>
+        <p>英語・理科・社会・数学の重要語句200語超を収録！五十音＆A〜Zフルパレットと入力バーで快適に解ける。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-word">📝 言葉・教科</span>
+        <h3>🔍 ワードサーチ</h3>
+        <p>文字盤に隠れた教科の単語をタテ・ヨコ・ナナメから探そう！指でそのままなぞって選択できるスワイプ操作対応。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-logic">🔢 数字・論理</span>
+        <h3>🔢 ナンプレ（数独）</h3>
+        <p>1〜9を重複なく配置する王道数字パズル！かんたん・ふつう・むずかしい・鬼ムズの4段階＆メモ＆ランダムヒント付き。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-logic">🔢 数字・論理</span>
+        <h3>🎨 お絵かきロジック</h3>
+        <p>5×5／8×8／10×10の全45問＋無限ランダム生成！クリア時は完成イラストを隠さずそのまま鑑賞できます。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-logic">🔢 数字・論理</span>
+        <h3>🧪 2048 / 元素合体</h3>
+        <p>同じ数字を合体させて2048を目指す王道モードに加え、H→He→Li…と元素記号が進化する元素合体モードも搭載！</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-logic">🔢 数字・論理</span>
+        <h3>💡 ライツアウト</h3>
+        <p>押したマスと上下左右が反転！ルールはシンプルなのに奥が深い、全灯消灯を目指す論理パズル。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-logic">🔢 数字・論理</span>
+        <h3>➕ ケンケンパズル</h3>
+        <p>ラテン方陣（行・列の重複禁止）と枠内の四則演算（＋−×÷）を組み合わせた本格数理パズル。</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-spatial">🔷 図形・空間</span>
+        <h3>🧩 15パズル</h3>
+        <p>タイルをスライドさせて1から順番に並べる定番パズル。数学的に必ず解ける配置（詰みなし保証）のみを出題！</p>
+      </div>
+      <div class="puzzle-card">
+        <span class="puzzle-cat-tag tag-spatial">🔷 図形・空間</span>
+        <h3>✏️ 一筆書きパズル</h3>
+        <p>全24ステージ（全問奇点0または2検証済み）！すべての線を1回ずつなぞって美しい図形を描き切ろう。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⚙️ 快適機能 -->
+  <section id="features" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">FEATURES</span>
+      <h2 class="section-title">遊びやすさにこだわったスタジオ設計</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><h4>❓ 全ゲーム「遊び方ガイド」</h4><p>プレイ画面右上の「❓ 遊び方」から、いつでもルールや操作のコツをその場で確認できます。</p></div>
+      <div class="feat-card"><h4>🎉 完成作品インライン表示</h4><p>お絵かきロジック等もクリア時に盤面を隠さず下部バナーで祝福！完成した絵や盤面をそのまま眺められます。</p></div>
+      <div class="feat-card"><h4>🏆 戦績＆最速タイム記録</h4><p>9パズル別のクリア回数や自己ベストタイムを自動保存。2048のハイスコアも記録されます。</p></div>
+      <div class="feat-card"><h4>💾 セーブデータ引き継ぎ</h4><p>Safariとホーム画面追加（PWA）間などで戦績を移せる、コピー＆貼り付け式の引き継ぎコードを搭載。</p></div>
+    </div>
+  </section>
+
+  <!-- ❓ FAQ -->
+  <section id="faq" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">FAQ</span>
+      <h2 class="section-title">よくある質問</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. スマホのホーム画面に追加してアプリのように遊べますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい！iPhoneのSafari等で「共有 ➔ ホーム画面に追加」をすると、公式ネオンパズルアイコン付きでアプリのように起動できます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 完全無料で全9種類のパズルが遊べますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい、すべて完全無料・登録不要です。スタミナ制限や課金要素も一切ありません。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🏁 CTA -->
+  <section class="container section-wrap">
+    <div class="cta-box">
+      <h2>さあ、心地よい「ひらめき」を体験しよう！</h2>
+      <p>完全無料・登録不要・インストール不要。ブラウザから今すぐ『パズル・ロジカ』を開けます。</p>
+      <a href="index.html" class="btn-primary">🧩 パズル・ロジカをプレイする ➔</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div style="font-weight:900; color:#f8fafc;">PUZZLE LOGICA ｜ パズル・ロジカ</div>
+    <div class="footer-links">
+      <a href="#" onclick="openLogicaPortal(); return false;">🏠 ロジカ・ポータルへ戻る</a>
+      <a href="#puzzles">全9パズル一覧</a>
+      <a href="#features">快適機能</a>
+      <a href="index.html">ゲームを起動</a>
+    </div>
+    <div>&copy; 2026 LOGICA Project. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script>
+/* 🧩 パズル・ロジカ 公式アイコン生成（icon.html 案A準拠） */
+function createPuzzleIconDataUrl() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.scale(0.5, 0.5);
+  const W = 1024, H = 1024, R = 224;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(R, 0); ctx.lineTo(W - R, 0); ctx.quadraticCurveTo(W, 0, W, R);
+  ctx.lineTo(W, H - R); ctx.quadraticCurveTo(W, H, W - R, H);
+  ctx.lineTo(R, H); ctx.quadraticCurveTo(0, H, 0, H - R);
+  ctx.lineTo(0, R); ctx.quadraticCurveTo(0, 0, R, 0);
+  ctx.closePath(); ctx.clip();
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0.0, '#0f172a'); bgGrad.addColorStop(0.5, '#1e1b4b'); bgGrad.addColorStop(1.0, '#090d16');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+  function traceJigsaw(x, y, s, top, right, bottom, left, rCorner) {
+    const k = s * 0.24, neck = s * 0.14;
+    ctx.beginPath();
+    ctx.moveTo(x + rCorner, y);
+    if (top === 0) { ctx.lineTo(x + s - rCorner, y); }
+    else {
+      const dir = -top;
+      ctx.lineTo(x + s * 0.5 - neck, y);
+      ctx.bezierCurveTo(x + s * 0.5 - neck * 1.6, y + dir * k * 1.15, x + s * 0.5 + neck * 1.6, y + dir * k * 1.15, x + s * 0.5 + neck, y);
+      ctx.lineTo(x + s - rCorner, y);
+    }
+    ctx.quadraticCurveTo(x + s, y, x + s, y + rCorner);
+    if (right === 0) { ctx.lineTo(x + s, y + s - rCorner); }
+    else {
+      const dir = right;
+      ctx.lineTo(x + s, y + s * 0.5 - neck);
+      ctx.bezierCurveTo(x + s + dir * k * 1.15, y + s * 0.5 - neck * 1.6, x + s + dir * k * 1.15, y + s * 0.5 + neck * 1.6, x + s, y + s * 0.5 + neck);
+      ctx.lineTo(x + s, y + s - rCorner);
+    }
+    ctx.quadraticCurveTo(x + s, y + s, x + s - rCorner, y + s);
+    if (bottom === 0) { ctx.lineTo(x + rCorner, y + s); }
+    else {
+      const dir = bottom;
+      ctx.lineTo(x + s * 0.5 + neck, y + s);
+      ctx.bezierCurveTo(x + s * 0.5 + neck * 1.6, y + s + dir * k * 1.15, x + s * 0.5 - neck * 1.6, y + s + dir * k * 1.15, x + s * 0.5 - neck, y + s);
+      ctx.lineTo(x + rCorner, y + s);
+    }
+    ctx.quadraticCurveTo(x, y + s, x, y + s - rCorner);
+    if (left === 0) { ctx.lineTo(x, y + rCorner); }
+    else {
+      const dir = -left;
+      ctx.lineTo(x, y + s * 0.5 + neck);
+      ctx.bezierCurveTo(x + dir * k * 1.15, y + s * 0.5 + neck * 1.6, x + dir * k * 1.15, y + s * 0.5 - neck * 1.6, x, y + s * 0.5 - neck);
+      ctx.lineTo(x, y + rCorner);
+    }
+    ctx.quadraticCurveTo(x, y, x + rCorner, y);
+    ctx.closePath();
+  }
+
+  const s = 266, ox = 232, oy = 232;
+  [
+    { x: ox, y: oy, t: 0, r: 1, b: 1, l: 0, c1: '#38bdf8', c2: '#0284c7' },
+    { x: ox + s, y: oy, t: 0, r: 0, b: -1, l: -1, c1: '#c084fc', c2: '#7c3aed' },
+    { x: ox, y: oy + s, t: -1, r: -1, b: 0, l: 0, c1: '#34d399', c2: '#059669' },
+    { x: ox + s + 34, y: oy + s + 34, t: 1, r: 0, b: 0, l: 1, c1: '#fde047', c2: '#d97706' }
+  ].forEach(p => {
+    traceJigsaw(p.x, p.y, s, p.t, p.r, p.b, p.l, 38);
+    const g = ctx.createLinearGradient(p.x, p.y, p.x + s, p.y + s);
+    g.addColorStop(0.0, p.c1); g.addColorStop(1.0, p.c2);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'; ctx.lineWidth = 7; ctx.stroke();
+  });
+
+  [[175, 195, 24, 'rgba(56, 189, 248, 0.92)'], [845, 190, 22, 'rgba(192, 132, 252, 0.92)'], [840, 835, 28, 'rgba(254, 240, 138, 0.95)']].forEach(([cx, cy, r, col]) => {
+    ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r); ctx.quadraticCurveTo(0, 0, -r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r); ctx.fill(); ctx.restore();
+  });
+
+  ctx.restore();
+  return c.toDataURL('image/png');
+}
+
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+function openLogicaPortal() {
+  const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  window.location.href = isLocal ? '../ロジカ・ポータル/index.html' : 'https://bio-labo.github.io/';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const iconUrl = createPuzzleIconDataUrl();
+  document.getElementById('navPuzzleIcon').src = iconUrl;
+  document.getElementById('heroPuzzleIcon').src = iconUrl;
+});
+</script>
+</body>
+</html>
