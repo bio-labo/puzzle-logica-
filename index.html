@@ -1,0 +1,3634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PUZZLE LOGICA｜パズル・ロジカ</title>
+
+<!-- iPhone PWA（ホーム画面に追加）対応 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="パズル・ロジカ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#090d16">
+
+<link id="appFavicon" rel="icon" type="image/png" href="puzzle-logica-icon-A-1024x1024.png">
+<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="puzzle-logica-icon-A-1024x1024.png">
+<link id="appleTouchIconPre" rel="apple-touch-icon-precomposed" href="puzzle-logica-icon-A-1024x1024.png">
+
+<style>
+  :root {
+    --bg-deep: #090d16;
+    --bg-navy: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.78);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent-cyan: #38bdf8;
+    --accent-purple: #a855f7;
+    --accent-gold: #facc15;
+    --accent-emerald: #34d399;
+    --accent-rose: #fb7185;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+      radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.16) 0%, transparent 44%),
+      radial-gradient(circle at 75% 85%, rgba(52, 211, 153, 0.10) 0%, transparent 45%),
+      linear-gradient(180deg, #090d16 0%, #0f172a 60%, #090d16 100%);
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    padding-left: calc(14px + env(safe-area-inset-left));
+    padding-right: calc(14px + env(safe-area-inset-right));
+  }
+
+  .app-shell {
+    max-width: 920px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.22s ease-out;
+  }
+  .screen.active {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 共通ガラスカード */
+  .glass-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ボタン共通 */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: rgba(30, 41, 59, 0.85);
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(255, 255, 255, 0.25); }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+  }
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #d97706, #eab308);
+    color: #090d16;
+    border-color: rgba(250, 204, 21, 0.6);
+  }
+
+  /* ===== タイトル画面 ===== */
+  .title-hero {
+    text-align: center;
+    padding: 36px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .title-icon-wrap {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 18px;
+    border-radius: 24px;
+    box-shadow: 0 0 36px rgba(56, 189, 248, 0.35), 0 0 18px rgba(168, 85, 247, 0.3);
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+  }
+  .title-icon-wrap img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .title-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    margin-bottom: 10px;
+  }
+  .title-logo {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #38bdf8 0%, #a855f7 52%, #facc15 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .title-sub {
+    color: var(--text-sub);
+    font-size: 0.96rem;
+    line-height: 1.6;
+    max-width: 520px;
+    margin: 0 auto 24px;
+  }
+  .title-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .title-play-btn {
+    width: 100%;
+    max-width: 300px;
+    padding: 15px 24px;
+    font-size: 1.1rem;
+    border-radius: 16px;
+  }
+  .title-sub-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .stat-box {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+  }
+  .stat-lbl {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    margin-top: 3px;
+  }
+
+  /* ===== ハブ画面 ===== */
+  .hub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hub-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hub-mini-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-tab.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .puzzle-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .puzzle-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .puzzle-card:active { transform: scale(0.98); }
+  .puzzle-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .puzzle-emoji {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .puzzle-cat {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-sub);
+  }
+  .puzzle-name {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+  .puzzle-desc {
+    font-size: 0.84rem;
+    color: var(--text-sub);
+    line-height: 1.45;
+    flex: 1;
+  }
+  .puzzle-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--accent-emerald);
+    font-weight: 700;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ===== ゲーム共通ヘッダー ===== */
+  .game-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+  }
+  .game-title-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .game-title-area h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .game-timer {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(15, 23, 42, 0.75);
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    font-size: 0.9rem;
+  }
+  .game-controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .select-pill {
+    background: rgba(15, 23, 42, 0.88);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: inherit;
+    max-width: 100%;
+  }
+
+  /* ===== ボード・グリッド系 ===== */
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+
+  /* クロスワード */
+  .cw-active-banner {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #f8fafc;
+  }
+  .cw-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+  @media (min-width: 780px) {
+    .cw-layout {
+      grid-template-columns: auto 1fr;
+      align-items: start;
+    }
+  }
+  .cw-grid-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .cw-grid {
+    display: grid;
+    gap: 2px;
+    background: rgba(15, 23, 42, 0.95);
+    padding: 7px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 0 auto;
+  }
+  .cw-cell {
+    width: clamp(27px, 7.8vw, 40px);
+    height: clamp(27px, 7.8vw, 40px);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(0.85rem, 2.8vw, 1.12rem);
+    font-weight: 800;
+    position: relative;
+    cursor: pointer;
+    background: #1e293b;
+    color: #fff;
+    border: 2px solid transparent;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .cw-cell.block {
+    background: #060911;
+    cursor: default;
+  }
+  .cw-cell.in-word {
+    background: rgba(56, 189, 248, 0.18);
+  }
+  .cw-cell.selected {
+    background: rgba(56, 189, 248, 0.35);
+    border-color: var(--accent-cyan);
+  }
+  .cw-cell.correct {
+    color: var(--accent-emerald);
+  }
+  .cw-cell.wrong {
+    color: var(--accent-rose);
+    background: rgba(251, 113, 133, 0.16);
+  }
+  .cw-num {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 0.6rem;
+    line-height: 1;
+    color: var(--accent-gold);
+    font-weight: 800;
+  }
+  .cw-clues {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .cw-clue-group h4 {
+    font-size: 0.85rem;
+    color: var(--accent-cyan);
+    margin-bottom: 6px;
+  }
+  .cw-clue-item {
+    font-size: 0.86rem;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid transparent;
+    cursor: pointer;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .cw-clue-item.active {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .char-pad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.78);
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    width: 100%;
+  }
+  .char-key {
+    min-width: 36px;
+    height: 38px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .char-key:active { transform: scale(0.92); background: var(--accent-cyan); color: #090d16; }
+
+  /* ワードサーチ */
+  .ws-grid {
+    display: grid;
+    gap: 3px;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    touch-action: none;
+  }
+  .ws-cell {
+    width: clamp(28px, 8vw, 38px);
+    height: clamp(28px, 8vw, 38px);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: clamp(0.85rem, 2.8vw, 1.05rem);
+    background: #1e293b;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .ws-cell.selecting {
+    background: rgba(56, 189, 248, 0.45);
+    color: #fff;
+  }
+  .ws-cell.found {
+    background: rgba(52, 211, 153, 0.32);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.5);
+  }
+  .ws-word-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .ws-word-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .ws-word-chip.done {
+    background: rgba(52, 211, 153, 0.2);
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    text-decoration: line-through;
+  }
+
+  /* プレイ前設定画面＆チップ */
+  .setup-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 4px;
+  }
+  .setup-section-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .opt-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-chip {
+    padding: 9px 15px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-sub);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-family: inherit;
+  }
+  .opt-chip:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+  .opt-chip.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+  }
+  .char-key.locked {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    border-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  }
+
+  /* ナンプレ */
+  .sudoku-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    background: rgba(148, 163, 184, 0.28);
+    gap: 1px;
+    padding: 3px;
+    border-radius: 14px;
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    width: min(100%, 400px);
+    aspect-ratio: 1 / 1;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  }
+  .sd-cell {
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1rem, 4.2vw, 1.38rem);
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    color: var(--accent-cyan);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    transition: background 0.1s;
+  }
+  .sd-cell.box-alt { background: #131c31; }
+  .sd-cell.fixed { color: #f8fafc; font-weight: 900; }
+  .sd-cell.border-r { border-right: 2px solid rgba(56, 189, 248, 0.55); }
+  .sd-cell.border-b { border-bottom: 2px solid rgba(56, 189, 248, 0.55); }
+  .sd-cell.peer { background: rgba(255, 255, 255, 0.05); }
+  .sd-cell.same-num { background: rgba(56, 189, 248, 0.24); }
+  .sd-cell.selected { background: rgba(168, 85, 247, 0.42); outline: 2px solid var(--accent-purple); z-index: 2; }
+  .sd-notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+    font-size: clamp(0.45rem, 1.5vw, 0.62rem);
+    color: var(--text-sub);
+    line-height: 1;
+    align-items: center;
+    justify-items: center;
+  }
+
+  /* お絵かきロジック */
+  .nono-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 4px;
+  }
+  .nono-table {
+    border-collapse: collapse;
+    margin: 0 auto;
+    touch-action: none;
+  }
+  .nono-clue-top {
+    vertical-align: bottom;
+    text-align: center;
+    padding: 3px 2px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    line-height: 1.15;
+  }
+  .nono-clue-left {
+    text-align: right;
+    padding: 2px 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .nono-clue-done { opacity: 0.38; color: var(--accent-emerald); }
+  .nono-cell {
+    width: clamp(24px, 6.8vw, 34px);
+    height: clamp(24px, 6.8vw, 34px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #111827;
+    text-align: center;
+    vertical-align: middle;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: var(--text-sub);
+  }
+  .nono-cell.filled { background: var(--accent-cyan); border-color: #7dd3fc; }
+  .nono-cell.marked { color: var(--accent-rose); background: #0f172a; }
+  .nono-cell.thick-r { border-right: 2px solid rgba(255, 255, 255, 0.48); }
+  .nono-cell.thick-b { border-bottom: 2px solid rgba(255, 255, 255, 0.48); }
+
+  /* 2048 */
+  .g2048-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.95);
+    padding: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    width: min(100%, 360px);
+    aspect-ratio: 1 / 1;
+    touch-action: none;
+  }
+  .g2048-cell {
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    background: rgba(30, 41, 59, 0.6);
+    color: #fff;
+    font-size: clamp(1rem, 4vw, 1.45rem);
+    transition: transform 0.1s ease;
+    line-height: 1.1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .g2048-sub { font-size: 0.62rem; font-weight: 700; opacity: 0.85; }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(2, 48px);
+    gap: 6px;
+    justify-content: center;
+  }
+
+  /* ライツアウト */
+  .lo-grid {
+    display: grid;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .lo-cell {
+    width: clamp(48px, 13vw, 64px);
+    height: clamp(48px, 13vw, 64px);
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    background: #1e293b;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lo-cell.on {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    border-color: #fef08a;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.55);
+  }
+
+  /* ケンケン */
+  .kk-grid {
+    display: grid;
+    background: #0f172a;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+    width: min(100%, 360px);
+    aspect-ratio: 1;
+  }
+  .kk-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: #111827;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .kk-cell.selected { background: rgba(168, 85, 247, 0.35); }
+  .kk-cell.error { color: var(--accent-rose); background: rgba(251, 113, 133, 0.2); }
+  .kk-cage-lbl {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    line-height: 1;
+  }
+
+  /* 15パズル */
+  .sp-grid {
+    display: grid;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 10px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    width: min(100%, 340px);
+    aspect-ratio: 1;
+  }
+  .sp-tile {
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.2rem, 5vw, 1.65rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .sp-tile.correct-pos {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.45));
+    border-color: rgba(52, 211, 153, 0.5);
+  }
+  .sp-tile.empty {
+    background: rgba(9, 13, 22, 0.6);
+    border-color: transparent;
+    cursor: default;
+  }
+
+  /* 一筆書き */
+  .os-canvas-wrap {
+    width: min(100%, 360px);
+    aspect-ratio: 1;
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    position: relative;
+    touch-action: none;
+  }
+  .os-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* モーダル・トースト */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 17, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .modal-box textarea {
+    width: 100%;
+    min-height: 96px;
+    background: #090d16;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 0.82rem;
+    font-family: monospace;
+    resize: vertical;
+  }
+  .toast {
+    position: fixed;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 23, 42, 0.96);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    font-size: 0.88rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 200;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* クリア時インラインバナー（作品を見せたまま下に表示） */
+  .clear-banner {
+    margin-top: 18px;
+    padding: 20px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.16));
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    animation: fadeIn 0.28s ease-out;
+  }
+  .clear-banner h3 {
+    font-size: 1.25rem;
+    color: var(--accent-emerald);
+  }
+  .clear-banner p {
+    font-size: 0.92rem;
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+  .clear-banner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  /* クロスワード入力バー */
+  .cw-input-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .cw-text-input {
+    flex: 1;
+    min-width: 160px;
+    background: #090d16;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .cw-text-input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+  }
+  .sd-cell.hinted {
+    color: var(--accent-gold);
+    background: rgba(250, 204, 21, 0.16);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- 1. タイトル画面 -->
+  <section id="screen-title" class="screen active">
+    <div class="glass-card title-hero">
+      <div class="title-icon-wrap">
+        <img id="titleLogoImg" src="puzzle-logica-icon-A-1024x1024.png" alt="PUZZLE LOGICA Icon">
+      </div>
+      <div class="title-badge">LOGICA SERIES</div>
+      <h1 class="title-logo">PUZZLE LOGICA</h1>
+      <p class="title-sub">
+        教科別クロスワード・ワードサーチから、ナンプレ・お絵かきロジック・2048・一筆書きまで。<br>
+        全9種の頭脳パズルが1つで遊べる総合パズルスタジオ！
+      </p>
+      <div class="title-actions">
+        <button class="btn btn-primary title-play-btn" onclick="goHub()">▶ パズルを選ぶ（全9種）</button>
+        <div class="title-sub-actions">
+          <button class="btn btn-sm" onclick="openStatsModal()">🏆 戦績を見る</button>
+          <button class="btn btn-sm" onclick="openTransferModal()">💾 データ引き継ぎ</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotalClears">0</div>
+          <div class="stat-lbl">総クリア回数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statGamesMastered">0 / 9</div>
+          <div class="stat-lbl">制覇パズル種</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat2048Best">0</div>
+          <div class="stat-lbl">2048ベスト</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. パズル選択ハブ -->
+  <section id="screen-hub" class="screen">
+    <div class="glass-card hub-header">
+      <div class="hub-title-group">
+        <img id="hubMiniIcon" class="hub-mini-icon" src="puzzle-logica-icon-A-1024x1024.png" alt="Icon">
+        <div>
+          <div style="font-weight:900;font-size:1.1rem;">PUZZLE LOGICA</div>
+          <div style="font-size:0.78rem;color:var(--text-sub);">遊びたいパズルを選ぼう</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" onclick="goTitle()">🏠 タイトルへ</button>
+    </div>
+
+    <div class="filter-tabs" id="hubFilterTabs">
+      <button class="filter-tab active" data-cat="all" onclick="setHubFilter('all')">すべて (9)</button>
+      <button class="filter-tab" data-cat="word" onclick="setHubFilter('word')">📝 言葉・教科 (2)</button>
+      <button class="filter-tab" data-cat="logic" onclick="setHubFilter('logic')">🔢 数字・論理 (5)</button>
+      <button class="filter-tab" data-cat="spatial" onclick="setHubFilter('spatial')">🔷 図形・空間 (2)</button>
+    </div>
+
+    <div class="puzzle-grid" id="puzzleGrid"></div>
+  </section>
+
+  <!-- 3. ゲームプレイ画面 -->
+  <section id="screen-game" class="screen">
+    <div class="glass-card game-topbar">
+      <div class="game-title-area">
+        <button class="btn btn-sm" onclick="goHub()">← 一覧</button>
+        <h2 id="activeGameTitle">パズル名</h2>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-sm" onclick="openHelpModal()">❓ 遊び方</button>
+        <div class="game-timer" id="gameTimer">00:00</div>
+      </div>
+    </div>
+
+    <div class="glass-card" id="gameStage"></div>
+  </section>
+
+</div>
+
+<!-- 戦績モーダル -->
+<div class="modal-backdrop" id="statsModal" onclick="if(event.target===this)closeModal('statsModal')">
+  <div class="modal-box">
+    <h3 style="font-size:1.15rem;">🏆 パズル別クリア戦績</h3>
+    <div id="statsModalBody" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;"></div>
+    <button class="btn" onclick="closeModal('statsModal')">閉じる</button>
+  </div>
+</div>
+
+<!-- データ引き継ぎモーダル -->
+<div class="modal-backdrop" id="transferModal" onclick="if(event.target===this)closeModal('transferModal')">
+  <div class="modal-box">
+    <h3 style="font-size:1.15rem;">💾 セーブデータ引き継ぎ</h3>
+    <p style="font-size:0.84rem;color:var(--text-sub);line-height:1.5;">
+      Safariとホーム画面PWAの間などで戦績を移すときは、下のコードをコピーして別の環境で貼り付けてください。
+    </p>
+    <textarea id="transferText" placeholder="引き継ぎコードがここに表示されます"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" onclick="copyTransferCode()">📋 コピー</button>
+      <button class="btn btn-gold btn-sm" onclick="importTransferCode()">📥 貼り付けて復元</button>
+      <button class="btn btn-sm" style="margin-left:auto;" onclick="closeModal('transferModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- クリア祝福モーダル -->
+<div class="modal-backdrop" id="clearModal" onclick="if(event.target===this)closeModal('clearModal')">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:2.8rem;">🎉</div>
+    <h3 id="clearModalTitle" style="font-size:1.3rem;">CLEAR!</h3>
+    <p id="clearModalMsg" style="font-size:0.92rem;color:var(--text-sub);line-height:1.5;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+      <button class="btn btn-primary" id="clearNextBtn">次の問題 / もう一度</button>
+      <button class="btn" onclick="closeModal('clearModal');goHub();">一覧へ戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- 遊び方モーダル -->
+<div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
+  <div class="modal-box">
+    <h3 id="helpModalTitle" style="font-size:1.15rem;">❓ 遊び方</h3>
+    <div id="helpModalBody" style="font-size:0.9rem;color:var(--text-main);line-height:1.65;white-space:pre-line;"></div>
+    <button class="btn btn-primary" onclick="closeModal('helpModal')">わかった！</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 0. 共通基盤・アイコン生成・セーブデータ
+// ============================================================
+const SAVE_KEY = 'puzzle_logica_save_v1';
+const PUZZLE_CATALOG = [
+  { id: 'crossword',  name: '教科別クロスワード', emoji: '📝', cat: 'word',    catLabel: '言葉・教科', desc: '英語・理科・社会・数学の重要語句でクロスワード！' },
+  { id: 'wordsearch', name: 'ワードサーチ',       emoji: '🔍', cat: 'word',    catLabel: '言葉・教科', desc: '文字盤に隠れた教科の単語をタテ・ヨコ・ナナメから探そう。' },
+  { id: 'sudoku',     name: 'ナンプレ（数独）',   emoji: '🔢', cat: 'logic',   catLabel: '数字・論理', desc: '1〜9を重複なく配置する王道数字パズル。メモ機能付き！' },
+  { id: 'nonogram',   name: 'お絵かきロジック',   emoji: '🎨', cat: 'logic',   catLabel: '数字・論理', desc: '数字のヒントをもとにマスを塗ってドット絵を完成させよう。' },
+  { id: 'game2048',   name: '2048 / 元素合体',    emoji: '🧪', cat: 'logic',   catLabel: '数字・論理', desc: '同じ数字や元素を合体させて2048を目指せ！' },
+  { id: 'lightsout',  name: 'ライツアウト',       emoji: '💡', cat: 'logic',   catLabel: '数字・論理', desc: '押すと上下左右が反転！すべてのライトを消灯させよう。' },
+  { id: 'calcudoku',  name: 'ケンケンパズル',     emoji: '➕', cat: 'logic',   catLabel: '数字・論理', desc: 'ラテン方陣＋四則演算！枠内の計算を合わせる論理パズル。' },
+  { id: 'sliding',    name: '15パズル',           emoji: '🧩', cat: 'spatial', catLabel: '図形・空間', desc: 'タイルをスライドして1から順番に並べよう。詰みなし保証！' },
+  { id: 'onestroke',  name: '一筆書きパズル',     emoji: '✏️', cat: 'spatial', catLabel: '図形・空間', desc: 'すべての線を1回ずつなぞって図形を描き切ろう。' }
+];
+
+let saveData = loadSave();
+let currentFilter = 'all';
+let activeGameId = null;
+let timerInterval = null;
+let elapsedSec = 0;
+
+function defaultSave() {
+  return { clears: {}, best2048: 0, bestTimes: {} };
+}
+
+function sanitizeSaveObject(parsed) {
+  const cleanClears = {};
+  const cleanTimes = {};
+  if (parsed && typeof parsed === 'object') {
+    if (parsed.clears && typeof parsed.clears === 'object') {
+      for (const k of Object.keys(parsed.clears)) {
+        if (PUZZLE_CATALOG.some(p => p.id === k) && Number.isFinite(parsed.clears[k]) && parsed.clears[k] >= 0) {
+          cleanClears[k] = Math.floor(parsed.clears[k]);
+        }
+      }
+    }
+    if (parsed.bestTimes && typeof parsed.bestTimes === 'object') {
+      for (const k of Object.keys(parsed.bestTimes)) {
+        if (PUZZLE_CATALOG.some(p => p.id === k) && Number.isFinite(parsed.bestTimes[k]) && parsed.bestTimes[k] >= 0) {
+          cleanTimes[k] = Math.floor(parsed.bestTimes[k]);
+        }
+      }
+    }
+  }
+  return {
+    clears: cleanClears,
+    best2048: (parsed && Number.isFinite(parsed.best2048) && parsed.best2048 >= 0) ? Math.floor(parsed.best2048) : 0,
+    bestTimes: cleanTimes
+  };
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw || raw.length > 16384) return defaultSave();
+    return sanitizeSaveObject(JSON.parse(raw));
+  } catch (e) {
+    return defaultSave();
+  }
+}
+
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+  } catch (e) {}
+  updateTitleStats();
+}
+
+function recordClear(gameId, detailMsg, onNext) {
+  stopTimer();
+  saveData.clears[gameId] = (saveData.clears[gameId] || 0) + 1;
+  if (!saveData.bestTimes[gameId] || elapsedSec < saveData.bestTimes[gameId]) {
+    saveData.bestTimes[gameId] = elapsedSec;
+  }
+  persistSave();
+
+  const stage = document.getElementById('gameStage');
+  const prevBanner = stage.querySelector('.clear-banner');
+  if (prevBanner) prevBanner.remove();
+
+  const meta = PUZZLE_CATALOG.find(p => p.id === gameId);
+  const banner = document.createElement('div');
+  banner.className = 'clear-banner';
+
+  const h3 = document.createElement('h3');
+  h3.textContent = `🎉 ${meta ? meta.name : ''} クリア！`;
+  const p = document.createElement('p');
+  p.textContent = `${detailMsg}（タイム: ${formatTime(elapsedSec)}）`;
+
+  const actions = document.createElement('div');
+  actions.className = 'clear-banner-actions';
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary';
+  nextBtn.textContent = '▶ 次の問題へ';
+  nextBtn.onclick = () => {
+    startTimer();
+    if (onNext) onNext();
+  };
+
+  const hubBtn = document.createElement('button');
+  hubBtn.className = 'btn';
+  hubBtn.textContent = '📋 別のゲームを選ぶ';
+  hubBtn.onclick = () => goHub();
+
+  actions.appendChild(nextBtn);
+  actions.appendChild(hubBtn);
+  banner.appendChild(h3);
+  banner.appendChild(p);
+  banner.appendChild(actions);
+  stage.appendChild(banner);
+  banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function startTimer() {
+  stopTimer();
+  elapsedSec = 0;
+  document.getElementById('gameTimer').textContent = '00:00';
+  timerInterval = setInterval(() => {
+    elapsedSec++;
+    document.getElementById('gameTimer').textContent = formatTime(elapsedSec);
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function generateAppIcon() {
+  // 公式PNG (puzzle-logica-icon-A-1024x1024.png) を静的参照するため上書きしない
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function goTitle() {
+  stopTimer();
+  updateTitleStats();
+  showScreen('screen-title');
+}
+
+function goHub() {
+  stopTimer();
+  renderHub();
+  showScreen('screen-hub');
+}
+
+function updateTitleStats() {
+  const total = Object.values(saveData.clears).reduce((a, b) => a + b, 0);
+  const mastered = PUZZLE_CATALOG.filter(p => (saveData.clears[p.id] || 0) > 0).length;
+  document.getElementById('statTotalClears').textContent = total;
+  document.getElementById('statGamesMastered').textContent = `${mastered} / ${PUZZLE_CATALOG.length}`;
+  document.getElementById('stat2048Best').textContent = saveData.best2048 || 0;
+}
+
+function setHubFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+  renderHub();
+}
+
+function renderHub() {
+  const grid = document.getElementById('puzzleGrid');
+  grid.innerHTML = '';
+  const list = currentFilter === 'all' ? PUZZLE_CATALOG : PUZZLE_CATALOG.filter(p => p.cat === currentFilter);
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'puzzle-card';
+    card.onclick = () => launchPuzzle(p.id);
+    const clears = saveData.clears[p.id] || 0;
+    const best = saveData.bestTimes[p.id];
+    const metaText = p.id === 'game2048'
+      ? `ハイスコア: ${saveData.best2048 || 0}`
+      : `クリア: ${clears}回${best != null ? ` / 最速 ${formatTime(best)}` : ''}`;
+
+    card.innerHTML = `
+      <div class="puzzle-card-top">
+        <div class="puzzle-emoji">${p.emoji}</div>
+        <span class="puzzle-cat">${p.catLabel}</span>
+      </div>
+      <div class="puzzle-name">${p.name}</div>
+      <div class="puzzle-desc">${p.desc}</div>
+      <div class="puzzle-meta"><span>${metaText}</span><span>あそぶ ▶</span></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+const HOW_TO_PLAY = {
+  crossword:
+    '【目的】タテ・ヨコのカギに当てはまる教科の単語で、すべての白マスを埋めよう！\n\n' +
+    '【操作】\n' +
+    '・マスまたはカギをタップして単語を選びます（同じマスをもう1回押すとタテ/ヨコ切替）。\n' +
+    '・下の入力欄に文字を打って「反映」を押すか、タップキーボードで1文字ずつ入力できます（ひらがなも自動カタカナ変換）。',
+  wordsearch:
+    '【目的】文字の盤面から、下の一覧にある教科の単語をすべて見つけよう！\n\n' +
+    '【操作】\n' +
+    '・最初の文字から最後の文字まで、指やマウスで「順番になぞって」離すと単語が確定します。\n' +
+    '・難易度によってタテ・ヨコ・ナナメ・逆向きに隠れています。',
+  sudoku:
+    '【目的】9×9の盤面の「タテ」「ヨコ」「太枠の3×3ブロック」すべてに、1〜9の数字を重複なく入れよう！\n\n' +
+    '【便利機能】\n' +
+    '・🔒 連続押し：ONにすると選んだ数字がロックされ、マスをタップするだけで連続配置できます。\n' +
+    '・✏️ メモ：候補の数字を小さくメモできます。\n' +
+    '・💡 ヒント：空きマスをランダムに1つ開けます（かんたん5回／ふつう4回／むずかしい3回／鬼ムズなし）。',
+  nonogram:
+    '【目的】上と左の数字をヒントにマスを塗りつぶし、隠されたドット絵を完成させよう！\n\n' +
+    '【ルール】\n' +
+    '・数字は「連続して塗るマスの数」です。例：「2 1」なら、2マス塗って1マス以上あけて1マス塗ります。\n' +
+    '・塗らない確定マスには「✕ バツ印」を付けておくと考えやすくなります。',
+  game2048:
+    '【目的】同じ数字（または同じ元素）をぶつけて合体させ、2048（元素モードはNa）を目指そう！\n\n' +
+    '【操作】\n' +
+    '・画面スワイプ、矢印キー/WASD、または下の十字ボタンで全タイルを上下左右にスライドします。\n' +
+    '・同じタイル同士がぶつかると2倍のタイルに合体します！',
+  lightsout:
+    '【目的】光っている黄色いパネルを、すべて消灯（暗い状態）にしよう！\n\n' +
+    '【ルール】\n' +
+    '・1つのパネルを押すと、そのパネル自身と「上下左右の4マス」のON/OFFが反転します。',
+  calcudoku:
+    '【目的】タテ・ヨコに1〜N（4×4なら1〜4、5×5なら1〜5）を重複なく入れ、さらに太枠内の計算も合わせよう！\n\n' +
+    '【ルール】\n' +
+    '・各太枠の左上の「12×」「3-」などは、枠内の数字をその記号で計算した答えを表します。\n' +
+    '・引き算(-)と割り算(÷)は大きい数から小さい数を引いた（割った）値になります。',
+  sliding:
+    '【目的】バラバラになった数字タイルをスライドさせて、左上から「1, 2, 3 …」の順番に並べよう！\n\n' +
+    '【操作】\n' +
+    '・空きマスのタテ・ヨコの列にあるタイルをタップすると、まとめてスライドします。',
+  onestroke:
+    '【目的】すべての点と線を「一筆書き」でなぞり切ろう！\n\n' +
+    '【操作】\n' +
+    '・好きな点（丸）をタップしてスタートし、線でつながっている隣の点を順番にタップしていきます。\n' +
+    '・一度通った線はもう通れません。行き詰まったら「↩ 戻す」が使えます。'
+};
+
+function openHelpModal() {
+  const meta = PUZZLE_CATALOG.find(p => p.id === activeGameId);
+  document.getElementById('helpModalTitle').textContent = `❓ ${meta ? meta.name : 'パズル'} の遊び方`;
+  document.getElementById('helpModalBody').textContent = HOW_TO_PLAY[activeGameId] || 'ルールに合わせてパズルを解こう！';
+  document.getElementById('helpModal').classList.add('open');
+}
+
+function openStatsModal() {
+  const body = document.getElementById('statsModalBody');
+  body.innerHTML = '';
+  PUZZLE_CATALOG.forEach(p => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(30,41,59,0.65);border-radius:12px;font-size:0.88rem;';
+    const clears = saveData.clears[p.id] || 0;
+    const best = saveData.bestTimes[p.id];
+    row.innerHTML = `<span>${p.emoji} <b>${p.name}</b></span><span style="color:var(--accent-cyan);font-weight:700;">${clears}勝${best != null ? ` (${formatTime(best)})` : ''}</span>`;
+    body.appendChild(row);
+  });
+  document.getElementById('statsModal').classList.add('open');
+}
+
+function openTransferModal() {
+  document.getElementById('transferText').value = btoa(unescape(encodeURIComponent(JSON.stringify(saveData))));
+  document.getElementById('transferModal').classList.add('open');
+}
+
+function copyTransferCode() {
+  const ta = document.getElementById('transferText');
+  ta.select();
+  navigator.clipboard?.writeText(ta.value).then(() => showToast('コードをコピーしました！')).catch(() => {
+    document.execCommand('copy');
+    showToast('コードをコピーしました！');
+  });
+}
+
+function importTransferCode() {
+  const raw = document.getElementById('transferText').value.trim();
+  if (!raw || raw.length > 16384) return showToast('正しいコードを入力してください');
+  try {
+    const json = decodeURIComponent(escape(atob(raw)));
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.clears !== 'object') {
+      throw new Error('invalid');
+    }
+    saveData = sanitizeSaveObject(parsed);
+    persistSave();
+    closeModal('transferModal');
+    showToast('データを復元しました！');
+  } catch (e) {
+    showToast('引き継ぎコードが正しくありません');
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function launchPuzzle(id) {
+  activeGameId = id;
+  const meta = PUZZLE_CATALOG.find(p => p.id === id);
+  document.getElementById('activeGameTitle').textContent = `${meta.emoji} ${meta.name}`;
+  showScreen('screen-game');
+  const stage = document.getElementById('gameStage');
+  stage.innerHTML = '';
+  startTimer();
+
+  const runners = {
+    crossword: initCrossword,
+    wordsearch: initWordSearch,
+    sudoku: initSudoku,
+    nonogram: initNonogram,
+    game2048: init2048,
+    lightsout: initLightsOut,
+    calcudoku: initCalcudoku,
+    sliding: initSliding,
+    onestroke: initOneStroke
+  };
+  if (runners[id]) runners[id](stage);
+}
+
+// ============================================================
+// 教科別大量単語辞書（クロスワード＆ワードサーチ共通）
+// ============================================================
+const SUBJECT_WORDS = {
+  en: {
+    name: '🇬🇧 英語', mode: 'EN',
+    items: [
+      { word: 'APPLE', clue: 'りんご（果物）' }, { word: 'SCHOOL', clue: '学校' },
+      { word: 'BOOK', clue: '本' }, { word: 'EARTH', clue: '地球' },
+      { word: 'SCIENCE', clue: '理科・科学' }, { word: 'MATH', clue: '数学' },
+      { word: 'MUSIC', clue: '音楽' }, { word: 'WATER', clue: '水' },
+      { word: 'LIGHT', clue: '光・明るい' }, { word: 'FRIEND', clue: '友達' },
+      { word: 'TEACHER', clue: '先生' }, { word: 'STUDENT', clue: '生徒・学生' },
+      { word: 'PENCIL', clue: 'えんぴつ' }, { word: 'NOTE', clue: 'ノート・メモ' },
+      { word: 'STUDY', clue: '勉強する' }, { word: 'TEST', clue: 'テスト・試験' },
+      { word: 'TIME', clue: '時間' }, { word: 'WORLD', clue: '世界' },
+      { word: 'STAR', clue: '星' }, { word: 'MOON', clue: '月' },
+      { word: 'SUN', clue: '太陽' }, { word: 'RIVER', clue: '川' },
+      { word: 'OCEAN', clue: '海・大洋' }, { word: 'FOREST', clue: '森' },
+      { word: 'ANIMAL', clue: '動物' }, { word: 'PLANT', clue: '植物' },
+      { word: 'BIRD', clue: '鳥' }, { word: 'CAT', clue: 'ネコ' },
+      { word: 'DOG', clue: 'イヌ' }, { word: 'LION', clue: 'ライオン' },
+      { word: 'GREEN', clue: '緑色' }, { word: 'BLUE', clue: '青色' },
+      { word: 'RED', clue: '赤色' }, { word: 'WHITE', clue: '白色' },
+      { word: 'HEART', clue: '心・心臓' }, { word: 'BRAIN', clue: '脳' },
+      { word: 'SPACE', clue: '宇宙・空間' }, { word: 'ENERGY', clue: 'エネルギー' },
+      { word: 'FUTURE', clue: '未来' }, { word: 'DREAM', clue: '夢' }
+    ]
+  },
+  sci: {
+    name: '🧪 理科', mode: 'KANA',
+    items: [
+      { word: 'サンソ', clue: '空気の約21%を占める気体' }, { word: 'チッソ', clue: '空気の約78%を占める気体' },
+      { word: 'スイソ', clue: '最も軽い気体・元素番号1' }, { word: 'サイボウ', clue: '生物の体をつくる基本の単位' },
+      { word: 'カセキ', clue: '地層から見つかる昔の生物の跡' }, { word: 'カガク', clue: '物質の性質や変化を研究する学問' },
+      { word: 'クウキ', clue: '地球を包む気体の集まり' }, { word: 'キタイ', clue: '液体が沸騰してなる状態' },
+      { word: 'エキタイ', clue: '水などのように流れる状態' }, { word: 'コタイ', clue: '氷のように形が一定の状態' },
+      { word: 'イオン', clue: '電気を帯びた原子や原子団' }, { word: 'デンキ', clue: '電流や静電気などの総称' },
+      { word: 'デンシ', clue: '負の電気を帯びた小さな粒子' }, { word: 'ジシャク', clue: 'N極とS極をもつもの' },
+      { word: 'シンカ', clue: '生物が世代を経て変化すること' }, { word: 'コウソ', clue: '生体内の化学反応を助けるタンパク質' },
+      { word: 'レンズ', clue: '光を屈折させて像をつくるガラス' }, { word: 'コイル', clue: '導線をらせん状に巻いたもの' },
+      { word: 'マグマ', clue: '地下にある高温で溶けた岩石' }, { word: 'カザン', clue: 'マグマが噴き出してできた山' },
+      { word: 'ジシン', clue: '地下の岩盤がずれて地面が揺れる現象' }, { word: 'タイヨウ', clue: '太陽系の中心にある恒星' },
+      { word: 'ワクセイ', clue: '太陽のまわりを公転する天体' }, { word: 'ギンガ', clue: '数千億もの恒星が集まった天体集団' },
+      { word: 'ミトコン', clue: '呼吸の場（ミトコンドリアの略）' }, { word: 'ヨウリョク', clue: '光合成を行う植物の色素（葉緑素の略）' },
+      { word: 'ニュートン', clue: '力の大きさを表す単位（記号N）' }, { word: 'ジュール', clue: '仕事やエネルギーの単位（記号J）' },
+      { word: 'アンペア', clue: '電流の強さを表す単位（記号A）' }, { word: 'ボルト', clue: '電圧の大きさを表す単位（記号V）' },
+      { word: 'オーム', clue: '電気抵抗の大きさを表す単位' }, { word: 'ヘルツ', clue: '1秒間の振動数を表す単位（Hz）' },
+      { word: 'アルカリ', clue: '酸を中和する性質をもつ物質' }, { word: 'エタノール', clue: 'アルコールランプなどに使う液体' },
+      { word: 'プラズマ', clue: '気体が電離した第4の物質状態' }, { word: 'タンパク質', clue: 'アミノ酸がつながってできた栄養素' }
+    ]
+  },
+  soc: {
+    name: '🏛️ 社会', mode: 'KANA',
+    items: [
+      { word: 'ヒミコ', clue: '邪馬台国の女王' }, { word: 'ナラ', clue: '大仏で有名な古都・時代名' },
+      { word: 'ヘイアン', clue: '794年に都が移された時代名' }, { word: 'カマクラ', clue: '源頼朝が幕府を開いた地' },
+      { word: 'ムロマチ', clue: '足利尊氏が幕府を開いた時代' }, { word: 'エド', clue: '徳川家康が幕府を開いた地' },
+      { word: 'サコク', clue: '江戸時代に外国との交流を制限した政策' }, { word: 'カイコク', clue: 'ペリー来航などを機に国を開いたこと' },
+      { word: 'メイジ', clue: '1868年に始まった近代化の時代' }, { word: 'ケンポウ', clue: '国の最高法規' },
+      { word: 'センキョ', clue: '代表者を投票で選ぶしくみ' }, { word: 'セイジ', clue: '国や社会のルールを決める営み' },
+      { word: 'ケイザイ', clue: '生産・分配・消費に関する活動' }, { word: 'ジユウ', clue: '思い通りに行動できる権利（〇〇権）' },
+      { word: 'ビョウドウ', clue: '差別なく等しく扱われること' }, { word: 'シホン', clue: '事業を始めるための元手となる資金' },
+      { word: 'カブシキ', clue: '会社の出資者に発行される証券' }, { word: 'インフレ', clue: '物価が継続的に上昇する現象' },
+      { word: 'デフレ', clue: '物価が継続的に下落する現象' }, { word: 'エンダカ', clue: '外国通貨に対して円の価値が高い状態' },
+      { word: 'サンショウ', clue: '日本の最高峰・富士山がある県など…ではなく三権分立の「三〇〇」→行政・立法・司法の「サンケン」' },
+      { word: 'ナガサキ', clue: '出島でオランダと貿易を行った都市' }, { word: 'キョウト', clue: '千年以上日本の都だった都市' },
+      { word: 'ホッカイドウ', clue: '日本最北の都道府県' }, { word: 'オキナワ', clue: '日本最南西の県・かつての琉球王国' },
+      { word: 'アスカ', clue: '聖徳太子が活躍した時代' }, { word: 'ジョウモン', clue: '土器に縄目の文様がある古い時代' },
+      { word: 'ヤヨイ', clue: '稲作が本格的に始まった時代' }, { word: 'コフン', clue: '大仙古墳など大きな墓が造られた時代' },
+      { word: 'ダイカ', clue: '645年の中大兄皇子らによる改革（〇〇の改新）' }, { word: 'ハン', clue: '江戸時代に大名が治めた領地' },
+      { word: 'ギカイ', clue: '法律や予算を審議・決定する機関' }, { word: 'ナイカク', clue: '行政権を担う国の機関' },
+      { word: 'サイバン', clue: '法に基づいて争いを解決すること' }, { word: 'ゼイキン', clue: '公共サービスのために納めるお金' }
+    ].filter(x => x.word !== 'サンショウ')
+  },
+  math: {
+    name: '📐 数学・情報', mode: 'KANA',
+    items: [
+      { word: 'サンカク', clue: '3つの辺をもつ図形（〇〇形）' }, { word: 'シカク', clue: '4つの辺をもつ図形（〇〇形）' },
+      { word: 'ヘイコウ', clue: 'どこまで延ばしても交わらない2直線' }, { word: 'スイチョク', clue: '2直線が90度で交わること' },
+      { word: 'コウシキ', clue: '計算に使う決まった式' }, { word: 'ブンシ', clue: '分数の横線の上にある数' },
+      { word: 'ブンボ', clue: '分数の横線の下にある数' }, { word: 'ソスウ', clue: '1とその数自身でしか割り切れない自然数' },
+      { word: 'カンスウ', clue: 'xが決まるとyがただ1つ決まる関係' }, { word: 'ビブン', clue: '関数の変化の割合（傾き）を求める計算' },
+      { word: 'セキブン', clue: '曲線で囲まれた面積などを求める計算' }, { word: 'ベクトル', clue: '大きさと向きをもつ量' },
+      { word: 'ギョウレツ', clue: '数や記号を縦横に長方形に並べたもの' }, { word: 'カクリツ', clue: 'ある事象の起こりやすさを表す数値' },
+      { word: 'ヘイキン', clue: 'データの合計を個数で割った値' }, { word: 'チュウオウ', clue: 'データを並べたとき真ん中に来る値（〇〇値）' },
+      { word: 'グラフ', clue: '点と線、またはデータの視覚化図' }, { word: 'データ', clue: '処理や記録の対象となる情報・数値' },
+      { word: 'デジタル', clue: '情報を0と1の数値で扱う方式' }, { word: 'アナログ', clue: '連続的な量として情報を扱う方式' },
+      { word: 'パソコン', clue: 'パーソナルコンピュータの略' }, { word: 'パスワード', clue: '本人確認に使う秘密の文字列' },
+      { word: 'タグ', clue: 'HTMLで要素を囲む印' }, { word: 'バイナリ', clue: '2進数で表されたデータ形式' },
+      { word: 'ビット', clue: '情報量の最小単位（0か1）' }, { word: 'バイト', clue: '8ビットをまとめた情報量の単位' },
+      { word: 'メモリ', clue: 'データを記憶する装置（主記憶）' }, { word: 'サーバ', clue: 'ネットワーク上でサービスを提供する計算機' },
+      { word: 'ルータ', clue: 'ネットワーク同士を中継する機器' }, { word: 'クラウド', clue: 'インターネット経由で計算資源を使う仕組み' },
+      { word: 'プロトコル', clue: '通信を行うための約束事・手順' }, { word: 'アルゴリズム', clue: '問題を解くための手順・計算方法' },
+      { word: 'プログラム', clue: 'コンピュータへの命令を記述したもの' }, { word: 'デバッグ', clue: 'プログラムの誤りを見つけて直すこと' },
+      { word: 'エンコード', clue: 'データを一定の規則で符号化すること' }, { word: 'セキュリティ', clue: '情報やシステムを脅威から守ること' }
+    ]
+  }
+};
+SUBJECT_WORDS.soc.items.push(
+  { word: 'サンケン', clue: '立法・行政・司法の3つの権力（〇〇分立）' },
+  { word: 'タイカ', clue: '大化の改新のあと制定された律令などの制度…ではなく中大兄皇子の政治改革' },
+  { word: 'フコク', clue: '明治政府のスローガン「〇〇強兵」' },
+  { word: 'ハンセキ', clue: '1869年に大名が領地と領民を朝廷に返した出来事（〇〇奉還）' },
+  { word: 'ハイハン', clue: '1871年に藩を廃止して県を置いた改革（〇〇置県）' },
+  { word: 'ジュウミン', clue: '地方自治体に住む人々' },
+  { word: 'リッポウ', clue: '法律をつくる権力' },
+  { word: 'ギョウセイ', clue: '法律に基づいて政治を行う権力' },
+  { word: 'シホウ', clue: '法を適用して裁判を行う権力' },
+  { word: 'トクガワ', clue: '江戸幕府を開いた一族の姓' },
+  { word: 'オダ', clue: '天下統一を目指した戦国大名〇〇信長' },
+  { word: 'トヨトミ', clue: '全国統一を成し遂げた〇〇秀吉' },
+  { word: 'モンゴル', clue: '元寇で日本に攻めてきた帝国' },
+  { word: 'シルクロード', clue: '古代の東西交易路（絹の道）' },
+  { word: 'ルネサンス', clue: '14〜16世紀ヨーロッパの文芸復興運動' }
+);
+SUBJECT_WORDS.en.items.push(
+  { word: 'HISTORY', clue: '歴史' }, { word: 'GEOGRAPHY', clue: '地理' },
+  { word: 'ENGLISH', clue: '英語' }, { word: 'BIOLOGY', clue: '生物学' },
+  { word: 'CHEMISTRY', clue: '化学' }, { word: 'PHYSICS', clue: '物理学' },
+  { word: 'LIBRARY', clue: '図書館' }, { word: 'CLASSROOM', clue: '教室' },
+  { word: 'HOMEWORK', clue: '宿題' }, { word: 'QUESTION', clue: '質問・問題' },
+  { word: 'ANSWER', clue: '答え' }, { word: 'MEMORY', clue: '記憶・思い出' },
+  { word: 'NATURE', clue: '自然' }, { word: 'ANIMAL', clue: '動物' },
+  { word: 'WEATHER', clue: '天気' }, { word: 'SEASON', clue: '季節' },
+  { word: 'SPRING', clue: '春' }, { word: 'SUMMER', clue: '夏' },
+  { word: 'AUTUMN', clue: '秋' }, { word: 'WINTER', clue: '冬' }
+);
+SUBJECT_WORDS.sci.items.push(
+  { word: 'ミツド', clue: '単位体積あたりの質量' }, { word: 'フリョク', clue: '流体中の物体を上向きに押す力' },
+  { word: 'アツリョク', clue: '単位面積あたりに垂直に働く力' }, { word: 'ネツ', clue: '物体の温度を上げるエネルギー' },
+  { word: 'ヒカリ', clue: '直進・反射・屈折する電磁波' }, { word: 'オト', clue: '空気などの振動として伝わる波' },
+  { word: 'ハチョウ', clue: '波1つ分の長さ' }, { word: 'シュウハスウ', clue: '1秒間に振動する回数' },
+  { word: 'ヨウエキ', clue: '溶質が溶媒に溶けた液体' }, { word: 'チュウワ', clue: '酸とアルカリが反応して打ち消し合うこと' },
+  { word: 'チソウ', clue: '砂や泥などが積み重なってできた層' }, { word: 'マグニチュード', clue: '地震そのものの規模を表す数値' },
+  { word: 'タイフウ', clue: '熱帯低気圧が発達した強い渦' }, { word: 'ゼンセン', clue: '性質の異なる気団の境界面と地面が交わる線' },
+  { word: 'イデンシ', clue: '親から子へ特徴を伝える設計図' }
+);
+SUBJECT_WORDS.math.items.push(
+  { word: 'ホウテイシキ', clue: '未知数を含み等号で結ばれた式' }, { word: 'フトウシキ', clue: '大小関係を不等号で表した式' },
+  { word: 'チョクセン', clue: '両側に限りなく伸びるまっすぐな線' }, { word: 'エンシュウ', clue: '円のまわりの長さ' },
+  { word: 'チョッケイ', clue: '円の中心を通る弦の長さ' }, { word: 'ハンケイ', clue: '円の中心から円周までの距離' },
+  { word: 'タイセキ', clue: '立体が占める空間の大きさ' }, { word: 'メンセキ', clue: '平面図形の広さ' },
+  { word: 'ゴウドウ', clue: '形も大きさも同じ2つの図形' }, { word: 'ソウジ', clue: '形が同じで大きさの異なる2つの図形' },
+  { word: 'ルート', clue: '平方根の記号（√）、または経路' }, { word: 'ログ', clue: '対数（logarithm）または記録' },
+  { word: 'ブラウザ', clue: 'Webページを閲覧するソフト' }, { word: 'ドメイン', clue: 'インターネット上の住所を表す名前' },
+  { word: 'ファイアウォール', clue: '不正アクセスを防ぐ防火壁' }
+);
+
+// ============================================================
+// 1. 教科別クロスワード (無数に自動生成・広盤面対応)
+// ============================================================
+function initCrossword(stage) {
+  let subjectKey = 'en';
+  let boardSize = 9;
+  let puzzle = null;
+  let userGrid = [];
+  let sel = { r: 0, c: 0, dir: 'across' };
+  let checked = false;
+
+  function showSetup() {
+    stopTimer();
+    const subjects = [
+      { id: 'en',  label: '🇬🇧 英語' },
+      { id: 'sci', label: '🧪 理科' },
+      { id: 'soc', label: '🏛️ 社会' },
+      { id: 'math',label: '📐 数学・情報' },
+      { id: 'mix', label: '🌟 全教科ミックス（カタカナ）' }
+    ];
+    const sizes = [
+      { val: 9,  label: '標準 9×9（5〜7語）' },
+      { val: 11, label: '広め 11×11（8〜11語）' }
+    ];
+    stage.innerHTML = `
+      <div class="setup-panel">
+        <div>
+          <div class="setup-section-title">教科を選択</div>
+          <div class="opt-grid" id="cwSubjOpts"></div>
+        </div>
+        <div>
+          <div class="setup-section-title">盤面の広さ</div>
+          <div class="opt-grid" id="cwSizeOpts"></div>
+        </div>
+        <div style="font-size:0.84rem;color:var(--text-sub);line-height:1.5;">
+          ✨ 140語以上の教科辞書から毎回ランダムに交差盤面を自動生成するため、無限に新しい問題が遊べます！
+        </div>
+        <button class="btn btn-primary" id="cwStartBtn">▶ クロスワードを生成してスタート</button>
+      </div>
+    `;
+    const sg = document.getElementById('cwSubjOpts');
+    subjects.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'opt-chip' + (subjectKey === s.id ? ' active' : '');
+      b.textContent = s.label;
+      b.onclick = () => { subjectKey = s.id; showSetup(); };
+      sg.appendChild(b);
+    });
+    const szg = document.getElementById('cwSizeOpts');
+    sizes.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'opt-chip' + (boardSize === s.val ? ' active' : '');
+      b.textContent = s.label;
+      b.onclick = () => { boardSize = s.val; showSetup(); };
+      szg.appendChild(b);
+    });
+    document.getElementById('cwStartBtn').onclick = () => {
+      startTimer();
+      generateAndLoad();
+    };
+  }
+
+  function getWordPool() {
+    if (subjectKey === 'mix') {
+      return [...SUBJECT_WORDS.sci.items, ...SUBJECT_WORDS.soc.items, ...SUBJECT_WORDS.math.items];
+    }
+    return SUBJECT_WORDS[subjectKey].items;
+  }
+
+  function buildCrossword(size, targetCount) {
+    const pool = getWordPool().filter(it => it.word.length <= size);
+    let bestResult = null;
+
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const words = [...pool].sort(() => Math.random() - 0.5);
+      const grid = Array.from({ length: size }, () => Array(size).fill('#'));
+      const placed = [];
+
+      function canPlace(word, r, c, dir) {
+        const len = word.length;
+        if (dir === 'across' && (c < 0 || c + len > size || r < 0 || r >= size)) return false;
+        if (dir === 'down'   && (r < 0 || r + len > size || c < 0 || c >= size)) return false;
+        // 前後マスチェック
+        if (dir === 'across') {
+          if (c > 0 && grid[r][c - 1] !== '#') return false;
+          if (c + len < size && grid[r][c + len] !== '#') return false;
+        } else {
+          if (r > 0 && grid[r - 1][c] !== '#') return false;
+          if (r + len < size && grid[r + len][c] !== '#') return false;
+        }
+
+        let crosses = 0;
+        for (let i = 0; i < len; i++) {
+          const rr = dir === 'across' ? r : r + i;
+          const cc = dir === 'across' ? c + i : c;
+          const cur = grid[rr][cc];
+          if (cur !== '#') {
+            if (cur !== word[i]) return false;
+            crosses++;
+          } else {
+            // 平行隣接チェック
+            if (dir === 'across') {
+              if (rr > 0 && grid[rr - 1][cc] !== '#') return false;
+              if (rr + 1 < size && grid[rr + 1][cc] !== '#') return false;
+            } else {
+              if (cc > 0 && grid[rr][cc - 1] !== '#') return false;
+              if (cc + 1 < size && grid[rr][cc + 1] !== '#') return false;
+            }
+          }
+        }
+        return placed.length === 0 ? true : crosses > 0;
+      }
+
+      function placeWord(item, r, c, dir) {
+        for (let i = 0; i < item.word.length; i++) {
+          const rr = dir === 'across' ? r : r + i;
+          const cc = dir === 'across' ? c + i : c;
+          grid[rr][cc] = item.word[i];
+        }
+        placed.push({ dir, r, c, len: item.word.length, text: item.clue, word: item.word });
+      }
+
+      // 1語目を中央に配置
+      const first = words.shift();
+      const r0 = Math.floor(size / 2);
+      const c0 = Math.max(0, Math.floor((size - first.word.length) / 2));
+      placeWord(first, r0, c0, 'across');
+
+      for (const item of words) {
+        if (placed.length >= targetCount) break;
+        const candidates = [];
+        for (let i = 0; i < item.word.length; i++) {
+          const ch = item.word[i];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (grid[r][c] !== ch) continue;
+              if (canPlace(item.word, r, c - i, 'across')) candidates.push({ r, c: c - i, dir: 'across' });
+              if (canPlace(item.word, r - i, c, 'down'))   candidates.push({ r: r - i, c, dir: 'down' });
+            }
+          }
+        }
+        if (candidates.length > 0) {
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          placeWord(item, pick.r, pick.c, pick.dir);
+        }
+      }
+
+      if (!bestResult || placed.length > bestResult.clues.length) {
+        bestResult = {
+          mode: subjectKey === 'en' ? 'EN' : 'KANA',
+          grid: grid.map(row => row.join('')),
+          clues: placed
+        };
+      }
+      if (placed.length >= targetCount) break;
+    }
+    return bestResult;
+  }
+
+  function generateAndLoad() {
+    const target = boardSize === 11 ? 10 : 6;
+    puzzle = buildCrossword(boardSize, target);
+    const rows = puzzle.grid.length, cols = puzzle.grid[0].length;
+    userGrid = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => (puzzle.grid[r][c] === '#' ? '#' : ''))
+    );
+    checked = false;
+    const firstClue = puzzle.clues[0];
+    sel = { r: firstClue.r, c: firstClue.c, dir: firstClue.dir };
+    render();
+  }
+
+  function getNumberMap(p) {
+    const map = {};
+    let num = 1;
+    const rows = p.grid.length, cols = p.grid[0].length;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (p.clues.some(cl => cl.r === r && cl.c === c)) {
+          map[`${r},${c}`] = num++;
+        }
+      }
+    }
+    return map;
+  }
+
+  function activeClue(p) {
+    return p.clues.find(cl => {
+      if (cl.dir !== sel.dir) return false;
+      if (cl.dir === 'across') return sel.r === cl.r && sel.c >= cl.c && sel.c < cl.c + cl.len;
+      return sel.c === cl.c && sel.r >= cl.r && sel.r < cl.r + cl.len;
+    }) || p.clues.find(cl => {
+      if (cl.dir === 'across') return sel.r === cl.r && sel.c >= cl.c && sel.c < cl.c + cl.len;
+      return sel.c === cl.c && sel.r >= cl.r && sel.r < cl.r + cl.len;
+    });
+  }
+
+  function moveNext(p, step) {
+    const cl = activeClue(p);
+    if (!cl) return;
+    if (cl.dir === 'across') {
+      const nc = sel.c + step;
+      if (nc >= cl.c && nc < cl.c + cl.len) sel.c = nc;
+    } else {
+      const nr = sel.r + step;
+      if (nr >= cl.r && nr < cl.r + cl.len) sel.r = nr;
+    }
+  }
+
+  function inputChar(ch) {
+    if (puzzle.grid[sel.r][sel.c] === '#') return;
+    userGrid[sel.r][sel.c] = ch;
+    checked = false;
+    moveNext(puzzle, 1);
+    render();
+    checkComplete(true);
+  }
+
+  function eraseChar() {
+    if (userGrid[sel.r][sel.c]) {
+      userGrid[sel.r][sel.c] = '';
+    } else {
+      moveNext(puzzle, -1);
+      userGrid[sel.r][sel.c] = '';
+    }
+    checked = false;
+    render();
+  }
+
+  function checkComplete(silent) {
+    let allFilled = true, allCorrect = true;
+    for (let r = 0; r < puzzle.grid.length; r++) {
+      for (let c = 0; c < puzzle.grid[0].length; c++) {
+        if (puzzle.grid[r][c] === '#') continue;
+        if (!userGrid[r][c]) allFilled = false;
+        if (userGrid[r][c] !== puzzle.grid[r][c]) allCorrect = false;
+      }
+    }
+    if (allCorrect) {
+      recordClear('crossword', `${boardSize}×${boardSize} クロスワード（${puzzle.clues.length}語）を完全制覇！`, () => {
+        startTimer();
+        generateAndLoad();
+      });
+    } else if (!silent) {
+      checked = true;
+      render();
+      showToast(allFilled ? '惜しい！赤いマスを見直そう' : 'まだ空いているマスがあります');
+    }
+  }
+
+  function applyWordInput(rawText) {
+    const curClue = activeClue(puzzle);
+    if (!curClue) return showToast('単語のマスのどれかを選んでね');
+    let text = String(rawText || '').trim();
+    if (puzzle.mode === 'EN') {
+      text = text.toUpperCase().replace(/[^A-Z]/g, '');
+    } else {
+      // ひらがな→カタカナ変換し、カタカナと長音のみ残す
+      text = text.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+      text = text.replace(/[^ァ-ヶー]/g, '');
+    }
+    if (!text) return showToast(puzzle.mode === 'EN' ? '英字(A-Z)を入力してね' : 'ひらがな・カタカナを入力してね');
+    for (let i = 0; i < curClue.len && i < text.length; i++) {
+      const rr = curClue.dir === 'across' ? curClue.r : curClue.r + i;
+      const cc = curClue.dir === 'across' ? curClue.c + i : curClue.c;
+      userGrid[rr][cc] = text[i];
+    }
+    checked = false;
+    render();
+    checkComplete(true);
+  }
+
+  function getFullKeyboardChars(p) {
+    if (p.mode === 'EN') {
+      return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    }
+    return 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンーガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポャュョッ'.split('');
+  }
+
+  function render() {
+    const p = puzzle;
+    const numMap = getNumberMap(p);
+    const curClue = activeClue(p);
+    const chars = getFullKeyboardChars(p);
+    const curBanner = curClue
+      ? `${curClue.dir === 'across' ? '➡ ヨコ' : '⬇ タテ'} ${numMap[`${curClue.r},${curClue.c}`]}. ${curClue.text}（${curClue.len}文字）`
+      : 'マスを選んでください';
+
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <button class="btn btn-sm" id="cwConfigBtn">⚙ 教科・広さ変更</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="cwDirBtn">方向: ${sel.dir === 'across' ? 'ヨコ →' : 'タテ ↓'}</button>
+          <button class="btn btn-sm" id="cwHintBtn">💡 1文字</button>
+          <button class="btn btn-sm" id="cwNewBtn">🔄 別問題</button>
+          <button class="btn btn-primary btn-sm" id="cwCheckBtn">✔ 答え合わせ</button>
+        </div>
+      </div>
+
+      <div class="cw-active-banner" style="margin-bottom:12px;">${curBanner}</div>
+
+      <div class="cw-layout">
+        <div class="cw-grid-scroll">
+          <div class="cw-grid" id="cwGrid" style="grid-template-columns:repeat(${p.grid[0].length}, 1fr);"></div>
+        </div>
+        <div class="cw-clues">
+          <div class="cw-clue-group">
+            <h4>➡ ヨコのカギ</h4>
+            <div id="cwAcrossList"></div>
+          </div>
+          <div class="cw-clue-group">
+            <h4>⬇ タテのカギ</h4>
+            <div id="cwDownList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cw-input-bar">
+        <input type="text" class="cw-text-input" id="cwWordInput" placeholder="${p.mode === 'EN' ? 'ここに英単語を入力 (例: APPLE)' : 'ここに単語を入力 (ひらがなOK)'}" maxlength="16" autocomplete="off" autocapitalize="characters">
+        <button class="btn btn-primary btn-sm" id="cwWordSubmit">反映 ↵</button>
+      </div>
+
+      <details style="margin-top:10px;" ${p.mode === 'EN' ? 'open' : ''}>
+        <summary style="cursor:pointer;font-size:0.84rem;color:var(--text-sub);font-weight:700;padding:4px 2px;">⌨️ タップ入力キーボード（全文字）を開く / 閉じる</summary>
+        <div style="margin-top:8px;" class="char-pad" id="cwPad"></div>
+      </details>
+    `;
+
+    const wordInput = document.getElementById('cwWordInput');
+    document.getElementById('cwWordSubmit').onclick = () => applyWordInput(wordInput.value);
+    wordInput.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyWordInput(wordInput.value);
+      }
+    };
+
+    document.getElementById('cwConfigBtn').onclick = showSetup;
+    document.getElementById('cwNewBtn').onclick = () => { startTimer(); generateAndLoad(); };
+    document.getElementById('cwDirBtn').onclick = () => {
+      sel.dir = sel.dir === 'across' ? 'down' : 'across';
+      render();
+    };
+    document.getElementById('cwHintBtn').onclick = () => {
+      if (p.grid[sel.r][sel.c] !== '#') {
+        userGrid[sel.r][sel.c] = p.grid[sel.r][sel.c];
+        checked = false;
+        render();
+        checkComplete(true);
+      }
+    };
+    document.getElementById('cwCheckBtn').onclick = () => checkComplete(false);
+
+    const gridEl = document.getElementById('cwGrid');
+    for (let r = 0; r < p.grid.length; r++) {
+      for (let c = 0; c < p.grid[0].length; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cw-cell';
+        if (p.grid[r][c] === '#') {
+          cell.classList.add('block');
+        } else {
+          const inWord = curClue && (
+            (curClue.dir === 'across' && r === curClue.r && c >= curClue.c && c < curClue.c + curClue.len) ||
+            (curClue.dir === 'down'   && c === curClue.c && r >= curClue.r && r < curClue.r + curClue.len)
+          );
+          if (inWord) cell.classList.add('in-word');
+          if (r === sel.r && c === sel.c) cell.classList.add('selected');
+          if (checked && userGrid[r][c]) {
+            cell.classList.add(userGrid[r][c] === p.grid[r][c] ? 'correct' : 'wrong');
+          }
+          const n = numMap[`${r},${c}`];
+          if (n) {
+            const sp = document.createElement('span');
+            sp.className = 'cw-num';
+            sp.textContent = n;
+            cell.appendChild(sp);
+          }
+          cell.appendChild(document.createTextNode(userGrid[r][c]));
+          cell.onclick = () => {
+            if (sel.r === r && sel.c === c) {
+              sel.dir = sel.dir === 'across' ? 'down' : 'across';
+            } else {
+              sel.r = r; sel.c = c;
+            }
+            render();
+          };
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    const acrossList = document.getElementById('cwAcrossList');
+    const downList = document.getElementById('cwDownList');
+    p.clues.forEach(cl => {
+      const div = document.createElement('div');
+      div.className = 'cw-clue-item' + (curClue === cl ? ' active' : '');
+      div.textContent = `${numMap[`${cl.r},${cl.c}`]}. ${cl.text} (${cl.len}文字)`;
+      div.onclick = () => {
+        sel = { r: cl.r, c: cl.c, dir: cl.dir };
+        render();
+      };
+      (cl.dir === 'across' ? acrossList : downList).appendChild(div);
+    });
+
+    const pad = document.getElementById('cwPad');
+    chars.forEach(ch => {
+      const b = document.createElement('button');
+      b.className = 'char-key';
+      b.textContent = ch;
+      b.onclick = () => inputChar(ch);
+      pad.appendChild(b);
+    });
+    const del = document.createElement('button');
+    del.className = 'char-key';
+    del.style.background = 'rgba(251, 113, 133, 0.25)';
+    del.textContent = '⌫ 消す';
+    del.onclick = eraseChar;
+    pad.appendChild(del);
+  }
+
+  showSetup();
+}
+
+// ============================================================
+// 2. ワードサーチ (Word Search)
+// ============================================================
+function initWordSearch(stage) {
+  let themeKey = 'en';
+  let diff = 'normal'; // easy(7x7), normal(9x9), hard(11x11)
+  let SIZE = 9;
+  let grid = [];
+  let targetWords = [];
+  let foundWords = new Set();
+  let foundCells = new Set();
+  let startCell = null;
+  let hoverCells = [];
+
+  function showSetup() {
+    stopTimer();
+    const themes = [
+      { id: 'en',   label: '🇬🇧 英語' },
+      { id: 'sci',  label: '🧪 理科' },
+      { id: 'soc',  label: '🏛️ 社会' },
+      { id: 'math', label: '📐 数学・情報' },
+      { id: 'mix',  label: '🌟 全教科ミックス（カタカナ）' }
+    ];
+    const diffs = [
+      { id: 'easy',   label: 'かんたん (7×7)',   desc: '5語・タテヨコのみ' },
+      { id: 'normal', label: 'ふつう (9×9)',     desc: '7語・ナナメあり' },
+      { id: 'hard',   label: 'むずかしい (11×11)', desc: '10語・全8方向（逆向きあり）' }
+    ];
+    stage.innerHTML = `
+      <div class="setup-panel">
+        <div>
+          <div class="setup-section-title">教科を選択</div>
+          <div class="opt-grid" id="wsSetupThemes"></div>
+        </div>
+        <div>
+          <div class="setup-section-title">難易度・サイズを選択</div>
+          <div class="opt-grid" id="wsSetupDiffs"></div>
+        </div>
+        <button class="btn btn-primary" id="wsStartBtn">▶ ワードサーチを始める</button>
+      </div>
+    `;
+    const tg = document.getElementById('wsSetupThemes');
+    themes.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'opt-chip' + (themeKey === t.id ? ' active' : '');
+      b.textContent = t.label;
+      b.onclick = () => { themeKey = t.id; showSetup(); };
+      tg.appendChild(b);
+    });
+    const dg = document.getElementById('wsSetupDiffs');
+    diffs.forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'opt-chip' + (diff === d.id ? ' active' : '');
+      b.innerHTML = `${d.label}<div style="font-size:0.72rem;opacity:0.78;margin-top:2px;">${d.desc}</div>`;
+      b.onclick = () => { diff = d.id; showSetup(); };
+      dg.appendChild(b);
+    });
+    document.getElementById('wsStartBtn').onclick = () => {
+      startTimer();
+      newGame();
+    };
+  }
+
+  function newGame() {
+    SIZE = diff === 'easy' ? 7 : diff === 'normal' ? 9 : 11;
+    const maxWords = diff === 'easy' ? 5 : diff === 'normal' ? 7 : 10;
+    const dirs = diff === 'easy'
+      ? [[0,1],[1,0]]
+      : diff === 'normal'
+        ? [[0,1],[1,0],[1,1],[1,-1]]
+        : [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+
+    const poolItems = themeKey === 'mix'
+      ? [...SUBJECT_WORDS.sci.items, ...SUBJECT_WORDS.soc.items, ...SUBJECT_WORDS.math.items]
+      : SUBJECT_WORDS[themeKey].items;
+    const wordsPool = poolItems.map(x => x.word).filter(w => w.length <= SIZE).sort(() => Math.random() - 0.5);
+
+    grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(''));
+    foundWords = new Set();
+    foundCells = new Set();
+    startCell = null;
+    hoverCells = [];
+    targetWords = [];
+
+    for (const word of wordsPool) {
+      if (targetWords.length >= maxWords) break;
+      let placed = false;
+      for (let tries = 0; tries < 80 && !placed; tries++) {
+        const [dr, dc] = dirs[Math.floor(Math.random() * dirs.length)];
+        const r0 = Math.floor(Math.random() * SIZE);
+        const c0 = Math.floor(Math.random() * SIZE);
+        const rEnd = r0 + dr * (word.length - 1);
+        const cEnd = c0 + dc * (word.length - 1);
+        if (rEnd < 0 || rEnd >= SIZE || cEnd < 0 || cEnd >= SIZE) continue;
+        let ok = true;
+        for (let i = 0; i < word.length; i++) {
+          const ch = grid[r0 + dr * i][c0 + dc * i];
+          if (ch !== '' && ch !== word[i]) { ok = false; break; }
+        }
+        if (ok) {
+          for (let i = 0; i < word.length; i++) {
+            grid[r0 + dr * i][c0 + dc * i] = word[i];
+          }
+          targetWords.push(word);
+          placed = true;
+        }
+      }
+    }
+
+    const filler = themeKey === 'en'
+      ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      : 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモラリルレロワン';
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        if (!grid[r][c]) grid[r][c] = filler[Math.floor(Math.random() * filler.length)];
+      }
+    }
+    render();
+  }
+
+  function getLineCells(a, b) {
+    const dr = b.r - a.r, dc = b.c - a.c;
+    const steps = Math.max(Math.abs(dr), Math.abs(dc));
+    if (steps === 0) return [{ r: a.r, c: a.c }];
+    if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [];
+    const sr = Math.sign(dr), sc = Math.sign(dc);
+    const res = [];
+    for (let i = 0; i <= steps; i++) res.push({ r: a.r + sr * i, c: a.c + sc * i });
+    return res;
+  }
+
+  function trySelectLine(cells) {
+    if (cells.length < 2) return;
+    const str = cells.map(p => grid[p.r][p.c]).join('');
+    const rev = str.split('').reverse().join('');
+    const hit = targetWords.find(w => !foundWords.has(w) && (w === str || w === rev));
+    if (hit) {
+      foundWords.add(hit);
+      cells.forEach(p => foundCells.add(`${p.r},${p.c}`));
+      showToast(`「${hit}」を発見！`);
+      render();
+      if (foundWords.size === targetWords.length) {
+        recordClear('wordsearch', `全${targetWords.length}語を発見！`, () => {
+          startTimer();
+          newGame();
+        });
+      }
+    }
+  }
+
+  function render() {
+    const cellSize = SIZE >= 11 ? 'clamp(22px, 6.6vw, 33px)' : 'clamp(28px, 8vw, 38px)';
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <button class="btn btn-sm" id="wsConfigBtn">⚙ 教科・難易度変更</button>
+        <button class="btn btn-sm" id="wsNewBtn">🔄 新しい盤面</button>
+      </div>
+      <div class="board-wrap">
+        <div style="font-size:0.82rem;color:var(--text-sub);">文字の上を指やマウスで順番になぞって単語を囲もう！（残り ${targetWords.length - foundWords.size}語）</div>
+        <div class="ws-grid" id="wsGrid" style="grid-template-columns:repeat(${SIZE}, 1fr);"></div>
+        <div class="ws-word-list" id="wsWordList"></div>
+      </div>
+    `;
+
+    document.getElementById('wsConfigBtn').onclick = showSetup;
+    document.getElementById('wsNewBtn').onclick = () => { startTimer(); newGame(); };
+
+    const gridEl = document.getElementById('wsGrid');
+    const cellRefs = Array.from({ length: SIZE }, () => Array(SIZE));
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'ws-cell';
+        cell.style.width = cellSize;
+        cell.style.height = cellSize;
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        if (foundCells.has(`${r},${c}`)) cell.classList.add('found');
+        cell.textContent = grid[r][c];
+        cellRefs[r][c] = cell;
+        gridEl.appendChild(cell);
+      }
+    }
+
+    function updateSelectingHighlight(cells) {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) cellRefs[r][c].classList.remove('selecting');
+      }
+      cells.forEach(p => cellRefs[p.r][p.c].classList.add('selecting'));
+    }
+
+    let isDragging = false;
+    function getCellFromEvent(e) {
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = target && target.closest ? target.closest('.ws-cell') : null;
+      if (!cell || !gridEl.contains(cell)) return null;
+      return { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+    }
+
+    gridEl.onpointerdown = (e) => {
+      const pos = getCellFromEvent(e);
+      if (!pos) return;
+      e.preventDefault();
+      if (gridEl.setPointerCapture) {
+        try { gridEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      isDragging = true;
+      startCell = pos;
+      hoverCells = [pos];
+      updateSelectingHighlight(hoverCells);
+    };
+
+    const onMove = (e) => {
+      if (!isDragging || !startCell) return;
+      const pos = getCellFromEvent(e);
+      if (!pos) return;
+      const line = getLineCells(startCell, pos);
+      if (line.length >= 1) {
+        hoverCells = line;
+        updateSelectingHighlight(hoverCells);
+      }
+    };
+
+    const onEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      const selected = [...hoverCells];
+      startCell = null;
+      hoverCells = [];
+      updateSelectingHighlight([]);
+      if (selected.length >= 2) trySelectLine(selected);
+    };
+
+    gridEl.onpointermove = onMove;
+    gridEl.onpointerup = onEnd;
+    gridEl.onpointercancel = onEnd;
+
+    const listEl = document.getElementById('wsWordList');
+    targetWords.forEach(w => {
+      const chip = document.createElement('span');
+      chip.className = 'ws-word-chip' + (foundWords.has(w) ? ' done' : '');
+      chip.textContent = w;
+      listEl.appendChild(chip);
+    });
+  }
+
+  showSetup();
+}
+
+// ============================================================
+// 3. ナンプレ / 数独 (Sudoku)
+// ============================================================
+function initSudoku(stage) {
+  let diff = 'normal';
+  let solution = [];
+  let puzzle = [];
+  let user = [];
+  let notes = [];
+  let sel = null;
+  let noteMode = false;
+  let lockMode = false;
+  let lockedNum = 1; // 1-9 or 0(erase)
+  let hintsLeft = 5;
+  let hintedCells = new Set();
+  let isCleared = false;
+
+  function isValid(b, r, c, n) {
+    for (let i = 0; i < 9; i++) {
+      if (b[r][i] === n || b[i][c] === n) return false;
+    }
+    const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+    for (let dr = 0; dr < 3; dr++) {
+      for (let dc = 0; dc < 3; dc++) {
+        if (b[br + dr][bc + dc] === n) return false;
+      }
+    }
+    return true;
+  }
+
+  function generateSolved() {
+    const b = Array.from({ length: 9 }, () => Array(9).fill(0));
+    function solve(pos) {
+      if (pos === 81) return true;
+      const r = Math.floor(pos / 9), c = pos % 9;
+      const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+      for (const n of nums) {
+        if (isValid(b, r, c, n)) {
+          b[r][c] = n;
+          if (solve(pos + 1)) return true;
+          b[r][c] = 0;
+        }
+      }
+      return false;
+    }
+    solve(0);
+    return b;
+  }
+
+  function countSolutions(board, limit) {
+    const b = board.map(r => [...r]);
+    let count = 0;
+    function dfs() {
+      if (count >= limit) return;
+      let bestR = -1, bestC = -1, bestCands = null;
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (b[r][c] === 0) {
+            const cands = [];
+            for (let n = 1; n <= 9; n++) if (isValid(b, r, c, n)) cands.push(n);
+            if (cands.length === 0) return;
+            if (!bestCands || cands.length < bestCands.length) {
+              bestR = r; bestC = c; bestCands = cands;
+              if (cands.length === 1) break;
+            }
+          }
+        }
+        if (bestCands && bestCands.length === 1) break;
+      }
+      if (bestR === -1) { count++; return; }
+      for (const n of bestCands) {
+        b[bestR][bestC] = n;
+        dfs();
+        b[bestR][bestC] = 0;
+        if (count >= limit) return;
+      }
+    }
+    dfs();
+    return count;
+  }
+
+  function showSetup() {
+    stopTimer();
+    const diffs = [
+      { id: 'easy',   label: 'かんたん',   desc: 'ランダムヒント 5回' },
+      { id: 'normal', label: 'ふつう',     desc: 'ランダムヒント 4回' },
+      { id: 'hard',   label: 'むずかしい', desc: 'ランダムヒント 3回' },
+      { id: 'expert', label: '鬼ムズ',     desc: 'ヒントなし・極限難問' }
+    ];
+    stage.innerHTML = `
+      <div class="setup-panel">
+        <div>
+          <div class="setup-section-title">難易度を選択</div>
+          <div class="opt-grid" id="sdSetupDiffs"></div>
+        </div>
+        <div style="font-size:0.84rem;color:var(--text-sub);line-height:1.5;">
+          💡 <b>連続押し（数字ロック）</b>をONにすると、選んだ数字をマスにポンポン連続配置できます！
+        </div>
+        <button class="btn btn-primary" id="sdStartBtn">▶ ナンプレを始める</button>
+      </div>
+    `;
+    const grid = document.getElementById('sdSetupDiffs');
+    diffs.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-chip' + (diff === d.id ? ' active' : '');
+      btn.innerHTML = `${d.label}<div style="font-size:0.72rem;opacity:0.78;margin-top:2px;">${d.desc}</div>`;
+      btn.onclick = () => { diff = d.id; showSetup(); };
+      grid.appendChild(btn);
+    });
+    document.getElementById('sdStartBtn').onclick = () => {
+      startTimer();
+      newGame(diff);
+    };
+  }
+
+  function newGame(d) {
+    diff = d;
+    solution = generateSolved();
+    puzzle = solution.map(r => [...r]);
+    const targetHoles = diff === 'easy' ? 40 : diff === 'normal' ? 50 : diff === 'hard' ? 57 : 61;
+    hintsLeft = diff === 'easy' ? 5 : diff === 'normal' ? 4 : diff === 'hard' ? 3 : 0;
+    hintedCells = new Set();
+    isCleared = false;
+
+    const coords = [];
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) coords.push([r, c]);
+    coords.sort(() => Math.random() - 0.5);
+
+    let removed = 0;
+    for (const [r, c] of coords) {
+      if (removed >= targetHoles) break;
+      const backup = puzzle[r][c];
+      puzzle[r][c] = 0;
+      if (diff !== 'easy' && countSolutions(puzzle, 2) !== 1) {
+        puzzle[r][c] = backup;
+      } else {
+        removed++;
+      }
+    }
+    user = puzzle.map(r => [...r]);
+    notes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+    sel = null;
+    render();
+  }
+
+  function applyNumAt(r, c, n) {
+    if (isCleared) return;
+    if (puzzle[r][c] !== 0 || hintedCells.has(`${r},${c}`)) return;
+    if (n === 0) {
+      user[r][c] = 0;
+      notes[r][c].clear();
+    } else if (noteMode) {
+      if (user[r][c] !== 0) return;
+      if (notes[r][c].has(n)) notes[r][c].delete(n);
+      else notes[r][c].add(n);
+    } else {
+      user[r][c] = user[r][c] === n && lockMode ? 0 : n;
+      notes[r][c].clear();
+    }
+    render();
+    checkWin();
+  }
+
+  function putNum(n) {
+    if (lockMode) {
+      lockedNum = n;
+      render();
+      return;
+    }
+    if (!sel) return showToast('マスを選んでね');
+    applyNumAt(sel.r, sel.c, n);
+  }
+
+  function checkWin() {
+    if (isCleared) return;
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (user[r][c] !== solution[r][c]) return;
+      }
+    }
+    isCleared = true;
+    const label = { easy:'かんたん', normal:'ふつう', hard:'むずかしい', expert:'鬼ムズ' }[diff];
+    recordClear('sudoku', `難易度「${label}」をクリア！`, () => {
+      startTimer();
+      newGame(diff);
+    });
+  }
+
+  function render() {
+    const highlightNum = lockMode ? lockedNum : (sel ? user[sel.r][sel.c] : 0);
+    const counts = Array(10).fill(0);
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (user[r][c]) counts[user[r][c]]++;
+
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <button class="btn btn-sm" id="sdConfigBtn">⚙ 難易度変更</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm ${lockMode?'btn-primary':''}" id="sdLockBtn">🔒 連続押し: ${lockMode?'ON':'OFF'}</button>
+          <button class="btn btn-sm ${noteMode?'btn-primary':''}" id="sdNoteBtn">✏️ メモ: ${noteMode?'ON':'OFF'}</button>
+          ${diff !== 'expert' ? `<button class="btn btn-sm" id="sdHintBtn">💡 ヒント (${hintsLeft})</button>` : ''}
+          <button class="btn btn-sm" id="sdNewBtn">🔄 新規</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="sudoku-grid" id="sdGrid"></div>
+        <div class="char-pad" id="sdPad"></div>
+      </div>
+    `;
+
+    document.getElementById('sdConfigBtn').onclick = showSetup;
+    document.getElementById('sdLockBtn').onclick = () => {
+      lockMode = !lockMode;
+      if (lockMode && lockedNum === 0) lockedNum = 1;
+      showToast(lockMode ? '連続押しON：下の数字を選んでマスをタップ！' : '連続押しOFF');
+      render();
+    };
+    document.getElementById('sdNoteBtn').onclick = () => { noteMode = !noteMode; render(); };
+    document.getElementById('sdNewBtn').onclick = () => { startTimer(); newGame(diff); };
+    const hintBtn = document.getElementById('sdHintBtn');
+    if (hintBtn) hintBtn.onclick = () => {
+      if (isCleared) return;
+      if (hintsLeft <= 0) return showToast('ヒントの回数がありません');
+      const emptyCands = [];
+      const wrongCands = [];
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (user[r][c] === 0) emptyCands.push([r, c]);
+          else if (user[r][c] !== solution[r][c]) wrongCands.push([r, c]);
+        }
+      }
+      const pool = emptyCands.length ? emptyCands : wrongCands;
+      if (!pool.length) return;
+      const [hr, hc] = pool[Math.floor(Math.random() * pool.length)];
+      user[hr][hc] = solution[hr][hc];
+      notes[hr][hc].clear();
+      hintedCells.add(`${hr},${hc}`);
+      hintsLeft--;
+      sel = { r: hr, c: hc };
+      showToast(`ランダムに1マス開けました！（残り${hintsLeft}回）`);
+      render();
+      checkWin();
+    };
+
+    const gridEl = document.getElementById('sdGrid');
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'sd-cell';
+        if ((Math.floor(r / 3) + Math.floor(c / 3)) % 2 === 1) cell.classList.add('box-alt');
+        if (c === 2 || c === 5) cell.classList.add('border-r');
+        if (r === 2 || r === 5) cell.classList.add('border-b');
+        if (puzzle[r][c] !== 0) cell.classList.add('fixed');
+        if (hintedCells.has(`${r},${c}`)) cell.classList.add('hinted');
+
+        const isSel = sel && sel.r === r && sel.c === c;
+        const isPeer = sel && (sel.r === r || sel.c === c || (Math.floor(sel.r/3)===Math.floor(r/3) && Math.floor(sel.c/3)===Math.floor(c/3)));
+        if (isSel) cell.classList.add('selected');
+        else if (highlightNum && user[r][c] === highlightNum) cell.classList.add('same-num');
+        else if (isPeer) cell.classList.add('peer');
+
+        if (user[r][c] !== 0) {
+          cell.textContent = user[r][c];
+        } else if (notes[r][c].size > 0) {
+          const nw = document.createElement('div');
+          nw.className = 'sd-notes';
+          for (let k = 1; k <= 9; k++) {
+            const sp = document.createElement('span');
+            sp.textContent = notes[r][c].has(k) ? k : '';
+            nw.appendChild(sp);
+          }
+          cell.appendChild(nw);
+        }
+        cell.onclick = () => {
+          sel = { r, c };
+          if (lockMode) applyNumAt(r, c, lockedNum);
+          else render();
+        };
+        gridEl.appendChild(cell);
+      }
+    }
+
+    const pad = document.getElementById('sdPad');
+    for (let n = 1; n <= 9; n++) {
+      const b = document.createElement('button');
+      b.className = 'char-key' + (lockMode && lockedNum === n ? ' locked' : '');
+      b.textContent = n;
+      if (counts[n] >= 9) b.style.opacity = '0.35';
+      b.onclick = () => putNum(n);
+      pad.appendChild(b);
+    }
+    const del = document.createElement('button');
+    del.className = 'char-key' + (lockMode && lockedNum === 0 ? ' locked' : '');
+    del.textContent = '⌫ 消す';
+    del.onclick = () => putNum(0);
+    pad.appendChild(del);
+  }
+
+  showSetup();
+}
+
+// ============================================================
+// 4. お絵かきロジック / ピクロス (Nonogram)
+// ============================================================
+const NONO_PUZZLES = [
+  // 5x5 (10問)
+  { size: 5, name: '❤️ ハート',     grid: ['01010','11111','11111','01110','00100'] },
+  { size: 5, name: '🎵 音符',       grid: ['00111','00101','00100','11100','11100'] },
+  { size: 5, name: '👑 王冠',       grid: ['10101','11111','11111','11111','01110'] },
+  { size: 5, name: '🏠 おうち',     grid: ['00100','01110','11111','01010','01110'] },
+  { size: 5, name: '⭐ ほし',       grid: ['00100','11111','01110','01010','10001'] },
+  { size: 5, name: '🍎 りんご',     grid: ['00110','01110','11111','11111','01110'] },
+  { size: 5, name: '💎 ダイヤ',     grid: ['00100','01110','11111','01110','00100'] },
+  { size: 5, name: '⌛ 砂時計',     grid: ['11111','01110','00100','01110','11111'] },
+  { size: 5, name: '☕ カップ',     grid: ['00000','11110','11111','11110','01100'] },
+  { size: 5, name: '🌲 もみの木',   grid: ['00100','01110','11111','00100','01110'] },
+  { size: 5, name: '⚡ イナズマ',   grid: ['00110','01100','11111','00110','01100'] },
+  { size: 5, name: '🔔 ベル',       grid: ['00100','01110','01110','11111','00100'] },
+  { size: 5, name: '⚓ イカリ',     grid: ['00100','01110','00100','10101','01110'] },
+  { size: 5, name: '😊 スマイル',   grid: ['01010','01010','00000','10001','01110'] },
+  { size: 5, name: '➕ プラス',     grid: ['00100','00100','11111','00100','00100'] },
+  // 8x8 (15問)
+  { size: 8, name: '🧪 フラスコ',   grid: ['00111100','00011000','00011000','00100100','01000010','10111101','11111111','01111110'] },
+  { size: 8, name: '🚀 ロケット',   grid: ['00011000','00111100','00100100','01111110','01111110','11011011','10011001','00100100'] },
+  { size: 8, name: '🐱 ネコ',       grid: ['11000011','11111111','10111101','11111111','11011011','01111110','00111100','00100100'] },
+  { size: 8, name: '🛸 UFO',        grid: ['00011000','00111100','01111110','11011011','11111111','00111100','01000010','10000001'] },
+  { size: 8, name: '👻 おばけ',     grid: ['00111100','01111110','11011011','11111111','11111111','11111111','11011011','10011001'] },
+  { size: 8, name: '⛵ ヨット',     grid: ['00010000','00110000','01110000','11110000','00010000','11111111','01111110','00111100'] },
+  { size: 8, name: '🔑 カギ',       grid: ['01110000','10001000','10001000','01110000','00100000','00111000','00100000','00110000'] },
+  { size: 8, name: '☂️ かさ',       grid: ['00011000','01111110','11111111','10111101','00010000','00010000','00010100','00001000'] },
+  { size: 8, name: '🎸 ギター',     grid: ['00000011','00000110','00001100','01111000','11111100','11011100','11111000','01110000'] },
+  { size: 8, name: '📱 スマホ',     grid: ['00111100','00100100','00100100','00100100','00100100','00100100','00111100','00101100'] },
+  { size: 8, name: '🍒 さくらんぼ', grid: ['00011000','00100100','01000010','01000010','11100111','11100111','01000010','00000000'] },
+  { size: 8, name: '🍄 きのこ',     grid: ['00111100','01101110','11011111','11111111','00111100','00100100','00100100','00111100'] },
+  { size: 8, name: '🐧 ペンギン',   grid: ['00111100','01111110','01011010','01100110','11111111','11111111','01111110','01100110'] },
+  { size: 8, name: '💎 宝石',       grid: ['00111100','01111110','11111111','10111101','01011010','00111100','00011000','00000000'] },
+  { size: 8, name: '📷 カメラ',     grid: ['00111100','00100100','11111111','11011011','11000011','11011011','11111111','00000000'] },
+  // 10x10 (15問)
+  { size: 10, name: '🤖 ロボット',  grid: ['0000110000','0011111100','0110110110','0111111110','0011001100','0111111110','1111111111','1011111101','0011001100','0111001110'] },
+  { size: 10, name: '🦋 ちょうちょ',grid: ['1100000011','1111001111','1111111111','0111111110','0011111100','0011111100','0111111110','1110110111','1100110011','0000110000'] },
+  { size: 10, name: '🏰 お城',      grid: ['1010000101','1110110111','1111111111','0111111110','0110110110','0111111110','0111001110','1111001111','1111001111','1111111111'] },
+  { size: 10, name: '🦖 きょうりゅう',grid:['0000011110','0000111011','0000111111','0000111000','1001111100','1111111000','0111111000','0011110000','0010010000','0011011000'] },
+  { size: 10, name: '🎹 ピアノ',    grid: ['1111111111','1011011011','1011011011','1011011011','1011011011','1001001001','1001001001','1001001001','1111111111','0000000000'] },
+  { size: 10, name: '🎂 ケーキ',    grid: ['0000110000','0000110000','0011111100','0111111110','0101010110','1111111111','1001111001','1111111111','1111111111','0111111110'] },
+  { size: 10, name: '🧬 DNAらせん', grid: ['0110000110','0011111100','0001111000','0011111100','0110000110','0110000110','0011111100','0001111000','0011111100','0110000110'] },
+  { size: 10, name: '🌸 さくら',    grid: ['0011001100','0111111110','1111001111','1110110111','0011111100','0011111100','1110110111','1111001111','0111111110','0011001100'] },
+  { size: 10, name: '🐬 イルカ',    grid: ['0000110000','0011111000','0111111100','1110111110','1100011111','0000111100','0001110000','0011100000','0110110000','1100011000'] },
+  { size: 10, name: '👑 クラウン',  grid: ['1000110001','1101111011','1111111111','1111111111','1101111011','1111111111','0111111110','0111111110','0111111110','0011111100'] },
+  { size: 10, name: '🚀 スペース',  grid: ['0000110000','0001111000','0011001100','0011111100','0011111100','0111111110','1101111011','1001001001','0001001000','0010000100'] },
+  { size: 10, name: '🦉 フクロウ',  grid: ['0110000110','0111111110','0101111010','0111001110','0011111100','0111111110','0110110110','0111111110','0011111100','0010000100'] },
+  { size: 10, name: '🚗 クルマ',    grid: ['0000000000','0001111000','0010000100','0111111110','1111111111','1111111111','0110000110','0110000110','0000000000','0000000000'] },
+  { size: 10, name: '☕ カフェ',    grid: ['0010101000','0001010000','0000000000','0111111100','0111111110','0111111101','0111111110','0011111000','1111111110','0111111100'] },
+  { size: 10, name: '🎧 ヘッドホン',grid: ['0011111100','0110000110','1100000011','1000000001','1000000001','1110000111','1110000111','1110000111','0110000110','0000000000'] }
+];
+
+function initNonogram(stage) {
+  let mode = '5'; // '5' | '8' | '10' | 'rand8' | 'rand10'
+  let curPuzzle = null;
+  let stageNum = 0;
+  let board = [];
+  let tool = 1; // 1: fill, 2: cross
+
+  function showSetup() {
+    stopTimer();
+    const opts = [
+      { id: '5',      label: '入門 5×5（15問）' },
+      { id: '8',      label: '標準 8×8（15問）' },
+      { id: '10',     label: '本格 10×10（15問）' },
+      { id: 'rand8',  label: '∞ 無限ランダム 8×8' },
+      { id: 'rand10', label: '∞ 無限ランダム 10×10' }
+    ];
+    stage.innerHTML = `
+      <div class="setup-panel">
+        <div>
+          <div class="setup-section-title">コース・サイズを選択</div>
+          <div class="opt-grid" id="nonoSetupOpts"></div>
+        </div>
+        <div style="font-size:0.84rem;color:var(--text-sub);line-height:1.5;">
+          🤫 完成するまで絵のタイトル（答え）はヒミツ！全45ステージ＋無限生成で遊べます。
+        </div>
+        <button class="btn btn-primary" id="nonoStartBtn">▶ お絵かきロジックを始める</button>
+      </div>
+    `;
+    const g = document.getElementById('nonoSetupOpts');
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt-chip' + (mode === o.id ? ' active' : '');
+      b.textContent = o.label;
+      b.onclick = () => { mode = o.id; showSetup(); };
+      g.appendChild(b);
+    });
+    document.getElementById('nonoStartBtn').onclick = () => {
+      startTimer();
+      stageNum = 0;
+      loadCourse();
+    };
+  }
+
+  function makeRandomPuzzle(sz) {
+    const grid = [];
+    for (let r = 0; r < sz; r++) {
+      let row = '';
+      for (let c = 0; c < sz; c++) {
+        row += Math.random() < 0.56 ? '1' : '0';
+      }
+      if (!row.includes('1')) row = '1' + row.slice(1);
+      grid.push(row);
+    }
+    return { size: sz, name: '🎲 ランダムアート', grid };
+  }
+
+  function loadCourse() {
+    if (mode === 'rand8' || mode === 'rand10') {
+      curPuzzle = makeRandomPuzzle(mode === 'rand8' ? 8 : 10);
+    } else {
+      const list = NONO_PUZZLES.filter(p => p.size === Number(mode));
+      curPuzzle = list[stageNum % list.length];
+    }
+    const size = curPuzzle.size;
+    board = Array.from({ length: size }, () => Array(size).fill(0));
+    render();
+  }
+
+  function calcClues(arr) {
+    const res = [];
+    let cnt = 0;
+    for (const v of arr) {
+      if (v === 1) cnt++;
+      else if (cnt > 0) { res.push(cnt); cnt = 0; }
+    }
+    if (cnt > 0) res.push(cnt);
+    return res.length ? res : [0];
+  }
+
+  function checkWin() {
+    const size = curPuzzle.size;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const target = curPuzzle.grid[r][c] === '1';
+        const isFilled = board[r][c] === 1;
+        if (target !== isFilled) return;
+      }
+    }
+    recordClear('nonogram', `完成！正体は「${curPuzzle.name}」でした！`, () => {
+      startTimer();
+      stageNum++;
+      loadCourse();
+    });
+  }
+
+  function render() {
+    const size = curPuzzle.size;
+    const rowClues = curPuzzle.grid.map(row => calcClues(row.split('').map(Number)));
+    const colClues = Array.from({ length: size }, (_, c) =>
+      calcClues(curPuzzle.grid.map(row => Number(row[c])))
+    );
+    const list = NONO_PUZZLES.filter(p => p.size === Number(mode));
+    const cellPx = size >= 10 ? 'clamp(20px, 5.7vw, 30px)' : 'clamp(26px, 7.2vw, 36px)';
+
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="nonoConfigBtn">⚙ コース変更</button>
+          ${mode.startsWith('rand')
+            ? `<span style="font-size:0.85rem;font-weight:800;color:var(--accent-gold);">∞ ランダム (${size}×${size})</span>`
+            : `<select class="select-pill" id="nonoSel">
+                ${list.map((_, i) => `<option value="${i}" ${i === stageNum % list.length ? 'selected' : ''}>Stage ${String(i + 1).padStart(2, '0')} (${size}×${size}) - ???</option>`).join('')}
+              </select>`
+          }
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm ${tool===1?'btn-primary':''}" id="nonoFillBtn">■ 塗る</button>
+          <button class="btn btn-sm ${tool===2?'btn-primary':''}" id="nonoCrossBtn">✕ バツ印</button>
+          <button class="btn btn-sm" id="nonoResetBtn">🔄 リセット</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="nono-wrap"><table class="nono-table" id="nonoTable"></table></div>
+      </div>
+    `;
+
+    document.getElementById('nonoConfigBtn').onclick = showSetup;
+    if (!mode.startsWith('rand')) {
+      document.getElementById('nonoSel').onchange = (e) => {
+        stageNum = Number(e.target.value);
+        startTimer();
+        loadCourse();
+      };
+    }
+    document.getElementById('nonoFillBtn').onclick = () => { tool = 1; render(); };
+    document.getElementById('nonoCrossBtn').onclick = () => { tool = 2; render(); };
+    document.getElementById('nonoResetBtn').onclick = () => {
+      board = Array.from({ length: size }, () => Array(size).fill(0));
+      render();
+    };
+
+    const table = document.getElementById('nonoTable');
+    const headTr = document.createElement('tr');
+    headTr.appendChild(document.createElement('th'));
+    for (let c = 0; c < size; c++) {
+      const th = document.createElement('th');
+      th.className = 'nono-clue-top';
+      const userCol = calcClues(board.map(row => row[c] === 1 ? 1 : 0));
+      if (JSON.stringify(userCol) === JSON.stringify(colClues[c])) th.classList.add('nono-clue-done');
+      th.innerHTML = colClues[c].join('<br>');
+      headTr.appendChild(th);
+    }
+    table.appendChild(headTr);
+
+    for (let r = 0; r < size; r++) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.className = 'nono-clue-left';
+      const userRow = calcClues(board[r].map(v => v === 1 ? 1 : 0));
+      if (JSON.stringify(userRow) === JSON.stringify(rowClues[r])) th.classList.add('nono-clue-done');
+      th.textContent = rowClues[r].join(' ');
+      tr.appendChild(th);
+
+      for (let c = 0; c < size; c++) {
+        const td = document.createElement('td');
+        td.className = 'nono-cell';
+        td.style.width = cellPx;
+        td.style.height = cellPx;
+        if (size === 8 && c === 3) td.classList.add('thick-r');
+        if (size === 8 && r === 3) td.classList.add('thick-b');
+        if (size === 10 && c === 4) td.classList.add('thick-r');
+        if (size === 10 && r === 4) td.classList.add('thick-b');
+        if (board[r][c] === 1) td.classList.add('filled');
+        if (board[r][c] === 2) { td.classList.add('marked'); td.textContent = '✕'; }
+        td.onclick = () => {
+          board[r][c] = board[r][c] === tool ? 0 : tool;
+          render();
+          checkWin();
+        };
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    }
+  }
+
+  showSetup();
+}
+
+// ============================================================
+// 5. ケンケンパズル (Calcudoku)
+// ============================================================
+function initCalcudoku(stage) {
+  let N = 4;
+  let cages = [];
+  let cellCage = [];
+  let user = [];
+  let sel = null;
+
+  function genLatin(n) {
+    const base = Array.from({ length: n }, (_, r) =>
+      Array.from({ length: n }, (_, c) => ((r + c) % n) + 1)
+    );
+    const rows = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+    const cols = [...Array(n).keys()].sort(() => Math.random() - 0.5);
+    return rows.map(r => cols.map(c => base[r][c]));
+  }
+
+  function newGame(size) {
+    N = size;
+    const sol = genLatin(N);
+    cellCage = Array.from({ length: N }, () => Array(N).fill(-1));
+    cages = [];
+    let cid = 0;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (cellCage[r][c] !== -1) continue;
+        const cells = [{ r, c }];
+        cellCage[r][c] = cid;
+        const maxLen = Math.random() < 0.35 ? 3 : 2;
+        while (cells.length < maxLen) {
+          const last = cells[cells.length - 1];
+          const dirs = [[0,1],[1,0],[0,-1],[-1,0]].sort(() => Math.random() - 0.5);
+          let added = false;
+          for (const [dr, dc] of dirs) {
+            const nr = last.r + dr, nc = last.c + dc;
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N && cellCage[nr][nc] === -1) {
+              cellCage[nr][nc] = cid;
+              cells.push({ r: nr, c: nc });
+              added = true;
+              break;
+            }
+          }
+          if (!added) break;
+        }
+        const vals = cells.map(p => sol[p.r][p.c]);
+        let op = '', target = vals[0];
+        if (cells.length === 2) {
+          const [a, b] = vals[0] >= vals[1] ? [vals[0], vals[1]] : [vals[1], vals[0]];
+          const choices = ['+', '×', '-'];
+          if (a % b === 0) choices.push('÷');
+          op = choices[Math.floor(Math.random() * choices.length)];
+          if (op === '+') target = a + b;
+          else if (op === '×') target = a * b;
+          else if (op === '-') target = a - b;
+          else target = a / b;
+        } else if (cells.length === 3) {
+          op = Math.random() < 0.5 ? '+' : '×';
+          target = op === '+' ? vals.reduce((x, y) => x + y, 0) : vals.reduce((x, y) => x * y, 1);
+        }
+        cages.push({ id: cid, cells, op, target, label: `${target}${op}` });
+        cid++;
+      }
+    }
+    user = Array.from({ length: N }, () => Array(N).fill(0));
+    sel = null;
+    render();
+  }
+
+  function checkSolution(silent) {
+    for (let r = 0; r < N; r++) {
+      const rs = new Set(), cs = new Set();
+      for (let c = 0; c < N; c++) {
+        if (!user[r][c] || !user[c][r]) {
+          if (!silent) showToast('まだ空いているマスがあります');
+          return;
+        }
+        rs.add(user[r][c]);
+        cs.add(user[c][r]);
+      }
+      if (rs.size !== N || cs.size !== N) {
+        if (!silent) showToast('同じ行・列に重複している数字があります');
+        return;
+      }
+    }
+    for (const cg of cages) {
+      const vals = cg.cells.map(p => user[p.r][p.c]);
+      let ok = false;
+      if (cg.cells.length === 1) ok = vals[0] === cg.target;
+      else if (cg.op === '+') ok = vals.reduce((a, b) => a + b, 0) === cg.target;
+      else if (cg.op === '×') ok = vals.reduce((a, b) => a * b, 1) === cg.target;
+      else if (cg.op === '-') ok = Math.abs(vals[0] - vals[1]) === cg.target;
+      else if (cg.op === '÷') {
+        const mx = Math.max(vals[0], vals[1]), mn = Math.min(vals[0], vals[1]);
+        ok = mn !== 0 && mx / mn === cg.target;
+      }
+      if (!ok) {
+        if (!silent) showToast(`「${cg.label}」の枠の計算が合いません`);
+        return;
+      }
+    }
+    recordClear('calcudoku', `${N}×${N} ケンケンパズルをクリア！`, () => newGame(N));
+  }
+
+  function render() {
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <select class="select-pill" id="kkSizeSel">
+          <option value="4" ${N===4?'selected':''}>4×4（入門：1〜4）</option>
+          <option value="5" ${N===5?'selected':''}>5×5（標準：1〜5）</option>
+        </select>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-primary btn-sm" id="kkCheckBtn">✔ 判定</button>
+          <button class="btn btn-sm" id="kkNewBtn">🔄 新しい問題</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="kk-grid" id="kkGrid" style="grid-template-columns:repeat(${N}, 1fr);grid-template-rows:repeat(${N}, 1fr);"></div>
+        <div class="char-pad" id="kkPad"></div>
+      </div>
+    `;
+
+    document.getElementById('kkSizeSel').onchange = (e) => newGame(Number(e.target.value));
+    document.getElementById('kkNewBtn').onclick = () => newGame(N);
+    document.getElementById('kkCheckBtn').onclick = () => checkSolution(false);
+
+    const gridEl = document.getElementById('kkGrid');
+    const cageFirst = new Set();
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cid = cellCage[r][c];
+        const cell = document.createElement('div');
+        cell.className = 'kk-cell';
+        if (sel && sel.r === r && sel.c === c) cell.classList.add('selected');
+
+        const bColor = '2px solid rgba(250, 204, 21, 0.7)';
+        if (r === 0 || cellCage[r - 1][c] !== cid) cell.style.borderTop = bColor;
+        if (r === N - 1 || cellCage[r + 1][c] !== cid) cell.style.borderBottom = bColor;
+        if (c === 0 || cellCage[r][c - 1] !== cid) cell.style.borderLeft = bColor;
+        if (c === N - 1 || cellCage[r][c + 1] !== cid) cell.style.borderRight = bColor;
+
+        if (!cageFirst.has(cid)) {
+          cageFirst.add(cid);
+          const lbl = document.createElement('span');
+          lbl.className = 'kk-cage-lbl';
+          lbl.textContent = cages[cid].label;
+          cell.appendChild(lbl);
+        }
+        if (user[r][c]) cell.appendChild(document.createTextNode(user[r][c]));
+        cell.onclick = () => { sel = { r, c }; render(); };
+        gridEl.appendChild(cell);
+      }
+    }
+
+    const pad = document.getElementById('kkPad');
+    for (let n = 1; n <= N; n++) {
+      const b = document.createElement('button');
+      b.className = 'char-key';
+      b.textContent = n;
+      b.onclick = () => {
+        if (!sel) return showToast('マスを選んでね');
+        user[sel.r][sel.c] = n;
+        render();
+        checkSolution(true);
+      };
+      pad.appendChild(b);
+    }
+    const del = document.createElement('button');
+    del.className = 'char-key';
+    del.textContent = '⌫ 消す';
+    del.onclick = () => {
+      if (!sel) return;
+      user[sel.r][sel.c] = 0;
+      render();
+    };
+    pad.appendChild(del);
+  }
+
+  newGame(4);
+}
+
+// ============================================================
+// 6. 2048 / 元素合体 (2048)
+// ============================================================
+const ELEM_MAP = {
+  2: 'H', 4: 'He', 8: 'Li', 16: 'Be', 32: 'B', 64: 'C',
+  128: 'N', 256: 'O', 512: 'F', 1024: 'Ne', 2048: 'Na', 4096: 'Mg'
+};
+const COLOR_2048 = {
+  2: '#1e293b', 4: '#334155', 8: '#0369a1', 16: '#0284c7',
+  32: '#6d28d9', 64: '#7c3aed', 128: '#be185d', 256: '#e11d48',
+  512: '#d97706', 1024: '#eab308', 2048: '#10b981'
+};
+
+function init2048(stage) {
+  let mode = 'classic'; // classic | element
+  let grid = [];
+  let score = 0;
+  let prevState = null;
+  let won2048 = false;
+
+  function spawn(g) {
+    const empty = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g[r][c] === 0) empty.push([r, c]);
+    if (!empty.length) return;
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    g[r][c] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function newGame() {
+    grid = Array.from({ length: 4 }, () => Array(4).fill(0));
+    score = 0;
+    prevState = null;
+    won2048 = false;
+    spawn(grid);
+    spawn(grid);
+    render();
+  }
+
+  function slideRow(row) {
+    const arr = row.filter(v => v !== 0);
+    let gained = 0;
+    for (let i = 0; i < arr.length - 1; i++) {
+      if (arr[i] === arr[i + 1]) {
+        arr[i] *= 2;
+        gained += arr[i];
+        arr.splice(i + 1, 1);
+      }
+    }
+    while (arr.length < 4) arr.push(0);
+    return { arr, gained };
+  }
+
+  function move(dir) {
+    if (activeGameId !== 'game2048') return;
+    const snap = JSON.stringify({ grid, score });
+    let next = grid.map(r => [...r]);
+    let gained = 0;
+
+    if (dir === 'left' || dir === 'right') {
+      for (let r = 0; r < 4; r++) {
+        const line = dir === 'left' ? next[r] : [...next[r]].reverse();
+        const res = slideRow(line);
+        gained += res.gained;
+        next[r] = dir === 'left' ? res.arr : res.arr.reverse();
+      }
+    } else {
+      for (let c = 0; c < 4; c++) {
+        const col = [next[0][c], next[1][c], next[2][c], next[3][c]];
+        const line = dir === 'up' ? col : [...col].reverse();
+        const res = slideRow(line);
+        gained += res.gained;
+        const out = dir === 'up' ? res.arr : res.arr.reverse();
+        for (let r = 0; r < 4; r++) next[r][c] = out[r];
+      }
+    }
+
+    if (JSON.stringify(next) === JSON.stringify(grid)) return;
+    prevState = snap;
+    grid = next;
+    score += gained;
+    if (score > saveData.best2048) {
+      saveData.best2048 = score;
+      persistSave();
+    }
+    spawn(grid);
+    render();
+
+    if (!won2048 && grid.some(r => r.some(v => v >= 2048))) {
+      won2048 = true;
+      saveData.clears.game2048 = (saveData.clears.game2048 || 0) + 1;
+      persistSave();
+      showToast('🎉 2048達成！そのまま続けてハイスコアも狙えます！');
+    } else if (!canMove()) {
+      showToast('手詰まりです！リセットまたはUndoしてね');
+    }
+  }
+
+  function canMove() {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (grid[r][c] === 0) return true;
+        if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+        if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+      }
+    }
+    return false;
+  }
+
+  function render() {
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <select class="select-pill" id="g2048ModeSel">
+          <option value="classic" ${mode==='classic'?'selected':''}>🔢 クラシック (2048)</option>
+          <option value="element" ${mode==='element'?'selected':''}>🧪 元素ロジカ (H→Na)</option>
+        </select>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-weight:800;font-size:0.9rem;">SCORE: <span style="color:var(--accent-gold)">${score}</span></span>
+          <button class="btn btn-sm" id="g2048UndoBtn">↩ 戻す</button>
+          <button class="btn btn-sm" id="g2048NewBtn">🔄 新規</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="g2048-board" id="g2048Board"></div>
+        <div class="dpad">
+          <div></div><button class="btn btn-sm" id="g2048Up">▲</button><div></div>
+          <button class="btn btn-sm" id="g2048Left">◀</button>
+          <button class="btn btn-sm" id="g2048Down">▼</button>
+          <button class="btn btn-sm" id="g2048Right">▶</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('g2048ModeSel').onchange = (e) => { mode = e.target.value; render(); };
+    document.getElementById('g2048NewBtn').onclick = newGame;
+    document.getElementById('g2048UndoBtn').onclick = () => {
+      if (!prevState) return showToast('これ以上戻せません');
+      const s = JSON.parse(prevState);
+      grid = s.grid; score = s.score; prevState = null;
+      render();
+    };
+    document.getElementById('g2048Up').onclick = () => move('up');
+    document.getElementById('g2048Down').onclick = () => move('down');
+    document.getElementById('g2048Left').onclick = () => move('left');
+    document.getElementById('g2048Right').onclick = () => move('right');
+
+    const boardEl = document.getElementById('g2048Board');
+    let sx = 0, sy = 0;
+    boardEl.ontouchstart = (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+    boardEl.ontouchend = (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+      else move(dy > 0 ? 'down' : 'up');
+    };
+
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const v = grid[r][c];
+        const cell = document.createElement('div');
+        cell.className = 'g2048-cell';
+        if (v > 0) {
+          cell.style.background = COLOR_2048[v] || '#059669';
+          if (mode === 'element') {
+            cell.innerHTML = `<span>${ELEM_MAP[v] || v}</span><span class="g2048-sub">${v}</span>`;
+          } else {
+            cell.textContent = v;
+          }
+        }
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  if (!window._g2048KeyBound) {
+    window._g2048KeyBound = true;
+    window.addEventListener('keydown', (e) => {
+      if (activeGameId !== 'game2048' || !document.getElementById('screen-game').classList.contains('active')) return;
+      const map = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up', s:'down', a:'left', d:'right' };
+      if (map[e.key] && window._g2048Move) {
+        e.preventDefault();
+        window._g2048Move(map[e.key]);
+      }
+    });
+  }
+  window._g2048Move = move;
+  newGame();
+}
+
+// ============================================================
+// 7. ライツアウト (Lights Out)
+// ============================================================
+function initLightsOut(stage) {
+  let N = 5;
+  let grid = [];
+  let initialGrid = [];
+  let moves = 0;
+
+  function toggleCell(g, r, c) {
+    const dirs = [[0,0],[1,0],[-1,0],[0,1],[0,-1]];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) g[nr][nc] = !g[nr][nc];
+    }
+  }
+
+  function newGame(size) {
+    N = size;
+    grid = Array.from({ length: N }, () => Array(N).fill(false));
+    const taps = N === 3 ? 5 : 9;
+    for (let i = 0; i < taps; i++) {
+      toggleCell(grid, Math.floor(Math.random() * N), Math.floor(Math.random() * N));
+    }
+    if (grid.every(r => r.every(v => !v))) toggleCell(grid, 1, 1);
+    initialGrid = grid.map(r => [...r]);
+    moves = 0;
+    render();
+  }
+
+  function render() {
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <select class="select-pill" id="loSizeSel">
+          <option value="3" ${N===3?'selected':''}>3×3（かんたん）</option>
+          <option value="5" ${N===5?'selected':''}>5×5（標準）</option>
+        </select>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-weight:800;font-size:0.9rem;">手数: <span style="color:var(--accent-cyan)">${moves}</span></span>
+          <button class="btn btn-sm" id="loRetryBtn">↩ 最初から</button>
+          <button class="btn btn-sm" id="loNewBtn">🔄 新規</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div style="font-size:0.84rem;color:var(--text-sub);">すべて消灯（暗い状態）にしたらクリア！</div>
+        <div class="lo-grid" id="loGrid" style="grid-template-columns:repeat(${N}, 1fr);"></div>
+      </div>
+    `;
+
+    document.getElementById('loSizeSel').onchange = (e) => newGame(Number(e.target.value));
+    document.getElementById('loRetryBtn').onclick = () => {
+      grid = initialGrid.map(r => [...r]);
+      moves = 0;
+      render();
+    };
+    document.getElementById('loNewBtn').onclick = () => newGame(N);
+
+    const gridEl = document.getElementById('loGrid');
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cell = document.createElement('button');
+        cell.className = 'lo-cell' + (grid[r][c] ? ' on' : '');
+        cell.onclick = () => {
+          toggleCell(grid, r, c);
+          moves++;
+          render();
+          if (grid.every(row => row.every(v => !v))) {
+            recordClear('lightsout', `${N}×${N} を ${moves}手 で全消灯！`, () => newGame(N));
+          }
+        };
+        gridEl.appendChild(cell);
+      }
+    }
+  }
+
+  newGame(5);
+}
+
+// ============================================================
+// 8. スライドパズル / 15パズル (Sliding Puzzle)
+// ============================================================
+function initSliding(stage) {
+  let N = 4;
+  let tiles = [];
+  let moves = 0;
+
+  function newGame(size) {
+    N = size;
+    const total = N * N;
+    tiles = Array.from({ length: total }, (_, i) => (i + 1) % total);
+    let emptyIdx = total - 1;
+    let lastIdx = -1;
+    for (let step = 0; step < N * 45; step++) {
+      const er = Math.floor(emptyIdx / N), ec = emptyIdx % N;
+      const neighbors = [];
+      if (er > 0) neighbors.push(emptyIdx - N);
+      if (er < N - 1) neighbors.push(emptyIdx + N);
+      if (ec > 0) neighbors.push(emptyIdx - 1);
+      if (ec < N - 1) neighbors.push(emptyIdx + 1);
+      const cand = neighbors.filter(n => n !== lastIdx);
+      const pick = cand[Math.floor(Math.random() * cand.length)];
+      [tiles[emptyIdx], tiles[pick]] = [tiles[pick], tiles[emptyIdx]];
+      lastIdx = emptyIdx;
+      emptyIdx = pick;
+    }
+    moves = 0;
+    render();
+  }
+
+  function clickTile(idx) {
+    const emptyIdx = tiles.indexOf(0);
+    const r = Math.floor(idx / N), c = idx % N;
+    const er = Math.floor(emptyIdx / N), ec = emptyIdx % N;
+    if (r !== er && c !== ec) return;
+    if (idx === emptyIdx) return;
+
+    if (r === er) {
+      const step = c < ec ? -1 : 1;
+      for (let i = ec; i !== c; i += step) {
+        const cur = er * N + i;
+        const nxt = er * N + (i + step);
+        tiles[cur] = tiles[nxt];
+      }
+      tiles[idx] = 0;
+    } else {
+      const step = r < er ? -1 : 1;
+      for (let i = er; i !== r; i += step) {
+        const cur = i * N + ec;
+        const nxt = (i + step) * N + ec;
+        tiles[cur] = tiles[nxt];
+      }
+      tiles[idx] = 0;
+    }
+    moves++;
+    render();
+
+    const won = tiles.every((v, i) => i === tiles.length - 1 ? v === 0 : v === i + 1);
+    if (won) {
+      recordClear('sliding', `${N}×${N} パズルを ${moves}手 で完成！`, () => newGame(N));
+    }
+  }
+
+  function render() {
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <select class="select-pill" id="spSizeSel">
+          <option value="3" ${N===3?'selected':''}>3×3（8パズル）</option>
+          <option value="4" ${N===4?'selected':''}>4×4（15パズル）</option>
+        </select>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-weight:800;font-size:0.9rem;">手数: <span style="color:var(--accent-cyan)">${moves}</span></span>
+          <button class="btn btn-sm" id="spNewBtn">🔄 シャッフル</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="sp-grid" id="spGrid" style="grid-template-columns:repeat(${N}, 1fr);grid-template-rows:repeat(${N}, 1fr);"></div>
+      </div>
+    `;
+
+    document.getElementById('spSizeSel').onchange = (e) => newGame(Number(e.target.value));
+    document.getElementById('spNewBtn').onclick = () => newGame(N);
+
+    const gridEl = document.getElementById('spGrid');
+    tiles.forEach((v, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'sp-tile' + (v === 0 ? ' empty' : (v === i + 1 ? ' correct-pos' : ''));
+      btn.textContent = v === 0 ? '' : v;
+      if (v !== 0) btn.onclick = () => clickTile(i);
+      gridEl.appendChild(btn);
+    });
+  }
+
+  newGame(4);
+}
+
+// ============================================================
+// 9. 一筆書きパズル (One-Stroke Eulerian Path)
+// ============================================================
+const OS_STAGES = [
+  {
+    name: '① おうち',
+    nodes: [[50,14],[18,44],[82,44],[18,84],[82,84]],
+    edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[1,4]]
+  },
+  {
+    name: '② 砂時計',
+    nodes: [[20,18],[80,18],[50,50],[20,82],[80,82]],
+    edges: [[0,1],[0,2],[1,2],[2,3],[2,4],[3,4]]
+  },
+  {
+    name: '③ ダイヤ',
+    nodes: [[50,12],[18,50],[82,50],[50,88],[50,50]],
+    edges: [[0,1],[0,2],[1,3],[2,3],[1,4],[2,4]]
+  },
+  {
+    name: '④ 封筒',
+    nodes: [[50,12],[18,38],[82,38],[18,84],[82,84]],
+    edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[1,4],[2,3]]
+  },
+  {
+    name: '⑤ 五芒星',
+    nodes: [[50,12],[86,38],[72,84],[28,84],[14,38]],
+    edges: [[0,2],[2,4],[4,1],[1,3],[3,0]]
+  },
+  {
+    name: '⑥ 六角トリプル',
+    nodes: [[50,12],[84,31],[84,69],[50,88],[16,69],[16,31]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,2],[2,4],[4,0]]
+  },
+  {
+    name: '⑦ 蝶ネクタイ',
+    nodes: [[20,25],[50,50],[80,25],[20,78],[80,78],[50,12]],
+    edges: [[0,1],[1,2],[0,2],[1,3],[1,4],[3,4],[0,5],[2,5]]
+  },
+  {
+    name: '⑧ ツイン三角',
+    nodes: [[50,14],[16,52],[84,52],[50,88]],
+    edges: [[0,1],[0,2],[1,2],[1,3],[2,3]]
+  },
+  {
+    name: '⑨ 八角スター',
+    nodes: [[50,10],[78,22],[90,50],[78,78],[50,90],[22,78],[10,50],[22,22]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[0,4],[2,6],[0,2],[2,4],[4,6],[6,0]]
+  },
+  {
+    name: '⑩ ロケット',
+    nodes: [[50,10],[30,36],[70,36],[30,76],[70,76],[50,92]],
+    edges: [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,5],[1,4]]
+  },
+  {
+    name: '⑪ クラウン',
+    nodes: [[15,28],[35,58],[50,22],[65,58],[85,28],[80,82],[20,82]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[1,6],[3,5],[1,3]]
+  },
+  {
+    name: '⑫ クロスボックス',
+    nodes: [[20,20],[80,20],[80,80],[20,80],[50,20],[80,50],[50,80],[20,50]],
+    edges: [[0,4],[4,1],[1,5],[5,2],[2,6],[6,3],[3,7],[7,0],[4,5],[5,6],[6,7],[7,4]]
+  },
+  {
+    name: '⑬ 風車',
+    nodes: [[50,50],[20,20],[50,14],[80,20],[86,50],[80,80],[50,86],[20,80],[14,50]],
+    edges: [[0,1],[1,2],[2,0],[0,3],[3,4],[4,0],[0,5],[5,6],[6,0],[0,7],[7,8],[8,0]]
+  },
+  {
+    name: '⑭ 六芒星',
+    nodes: [[50,12],[84,31],[84,69],[50,88],[16,69],[16,31]],
+    edges: [[0,2],[2,4],[4,0],[1,3],[3,5],[5,1],[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]
+  },
+  {
+    name: '⑮ 結晶',
+    nodes: [[50,50],[50,14],[82,32],[82,68],[50,86],[18,68],[18,32]],
+    edges: [[1,2],[2,3],[3,4],[4,5],[5,6],[6,1],[0,1],[0,4],[1,3],[3,5],[5,1]]
+  },
+  {
+    name: '⑯ 十字リボン',
+    nodes: [[50,15],[85,50],[50,85],[15,50],[50,50]],
+    edges: [[0,1],[1,2],[2,3],[3,0],[0,4],[2,4]]
+  },
+  {
+    name: '⑰ ダブルダイヤ',
+    nodes: [[50,10],[82,35],[50,55],[18,35],[82,65],[50,90],[18,65]],
+    edges: [[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,6],[6,2]]
+  },
+  {
+    name: '⑱ アロー',
+    nodes: [[50,12],[84,46],[65,46],[65,88],[35,88],[35,46],[16,46]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[2,5]]
+  },
+  {
+    name: '⑲ 傘',
+    nodes: [[50,14],[16,46],[50,46],[84,46],[50,86],[68,86]],
+    edges: [[0,1],[0,2],[0,3],[1,2],[2,3],[2,4],[4,5]]
+  },
+  {
+    name: '⑳ フィッシュ',
+    nodes: [[20,50],[48,22],[74,50],[48,78],[88,26],[88,74]],
+    edges: [[0,1],[1,2],[2,3],[3,0],[2,4],[4,5],[5,2],[1,3]]
+  },
+  {
+    name: '㉑ 音符',
+    nodes: [[30,78],[48,78],[48,20],[78,34],[48,46]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[2,4]]
+  },
+  {
+    name: '㉒ テント',
+    nodes: [[50,16],[16,80],[84,80],[50,80],[33,48],[67,48]],
+    edges: [[0,4],[4,1],[1,3],[3,2],[2,5],[5,0],[4,5],[4,3],[5,3]]
+  },
+  {
+    name: '㉓ 太陽',
+    nodes: [[50,50],[50,16],[74,26],[84,50],[74,74],[50,84],[26,74],[16,50],[26,26]],
+    edges: [[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,1],[0,1],[0,5]]
+  },
+  {
+    name: '㉔ バタフライ',
+    nodes: [[16,22],[50,50],[84,22],[84,78],[16,78]],
+    edges: [[0,1],[1,2],[2,3],[3,1],[1,4],[4,0],[3,4]]
+  }
+];
+
+function initOneStroke(stage) {
+  let idx = 0;
+  let path = []; // node indices
+  let usedEdges = new Set();
+
+  function edgeKey(a, b) {
+    return a < b ? `${a}-${b}` : `${b}-${a}`;
+  }
+
+  function load(i) {
+    idx = i;
+    path = [];
+    usedEdges = new Set();
+    render();
+  }
+
+  function tapNode(nIdx) {
+    const st = OS_STAGES[idx];
+    if (path.length === 0) {
+      path.push(nIdx);
+      render();
+      return;
+    }
+    const cur = path[path.length - 1];
+    if (cur === nIdx) return;
+    const key = edgeKey(cur, nIdx);
+    const exists = st.edges.some(([a, b]) => edgeKey(a, b) === key);
+    if (!exists) return showToast('線でつながっている点を選んでね');
+    if (usedEdges.has(key)) return showToast('その線はもう通りました！');
+
+    usedEdges.add(key);
+    path.push(nIdx);
+    render();
+
+    if (usedEdges.size === st.edges.length) {
+      recordClear('onestroke', `${st.name} を一筆で描き切った！`, () => {
+        load((idx + 1) % OS_STAGES.length);
+      });
+    }
+  }
+
+  function render() {
+    const st = OS_STAGES[idx];
+    stage.innerHTML = `
+      <div class="game-controls-bar">
+        <select class="select-pill" id="osSel">
+          ${OS_STAGES.map((s, i) => `<option value="${i}" ${i===idx?'selected':''}>${s.name}</option>`).join('')}
+        </select>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="font-size:0.85rem;font-weight:700;">残り線: <span style="color:var(--accent-gold)">${st.edges.length - usedEdges.size}</span></span>
+          <button class="btn btn-sm" id="osUndoBtn">↩ 戻す</button>
+          <button class="btn btn-sm" id="osResetBtn">🔄 リセット</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div style="font-size:0.82rem;color:var(--text-sub);">好きな点からスタートして、すべての線を1回ずつなぞろう！</div>
+        <div class="os-canvas-wrap">
+          <svg class="os-svg" viewBox="0 0 100 100" id="osSvg"></svg>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('osSel').onchange = (e) => { startTimer(); load(Number(e.target.value)); };
+    document.getElementById('osResetBtn').onclick = () => { startTimer(); load(idx); };
+    document.getElementById('osUndoBtn').onclick = () => {
+      if (path.length <= 1) { load(idx); return; }
+      const last = path.pop();
+      const prev = path[path.length - 1];
+      usedEdges.delete(edgeKey(prev, last));
+      render();
+    };
+
+    const svg = document.getElementById('osSvg');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    st.edges.forEach(([a, b]) => {
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', st.nodes[a][0]);
+      line.setAttribute('y1', st.nodes[a][1]);
+      line.setAttribute('x2', st.nodes[b][0]);
+      line.setAttribute('y2', st.nodes[b][1]);
+      const done = usedEdges.has(edgeKey(a, b));
+      line.setAttribute('stroke', done ? '#38bdf8' : 'rgba(148, 163, 184, 0.38)');
+      line.setAttribute('stroke-width', done ? '3.5' : '2.5');
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+    });
+
+    const curNode = path.length ? path[path.length - 1] : -1;
+    st.nodes.forEach(([x, y], i) => {
+      const g = document.createElementNS(NS, 'g');
+      g.style.cursor = 'pointer';
+      const hit = document.createElementNS(NS, 'circle');
+      hit.setAttribute('cx', x);
+      hit.setAttribute('cy', y);
+      hit.setAttribute('r', '10');
+      hit.setAttribute('fill', 'transparent');
+      g.appendChild(hit);
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x);
+      c.setAttribute('cy', y);
+      c.setAttribute('r', i === curNode ? '6.2' : '4.8');
+      c.setAttribute('fill', i === curNode ? '#facc15' : (path.includes(i) ? '#38bdf8' : '#1e293b'));
+      c.setAttribute('stroke', '#ffffff');
+      c.setAttribute('stroke-width', '1.5');
+      g.appendChild(c);
+      g.onclick = () => tapNode(i);
+      svg.appendChild(g);
+    });
+  }
+
+  load(0);
+}
+
+// ============================================================
+// 初期化
+// ============================================================
+generateAppIcon();
+updateTitleStats();
+</script>
+</body>
+</html>
